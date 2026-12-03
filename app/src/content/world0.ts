@@ -1,0 +1,383 @@
+import type { Lesson } from './types'
+
+/* Floor 1 · Day Zero — what GRC is, the CIA triad, the rulebook, controls.
+   Story: the morning after a phishing-led breach at Novaterra Pay (fictional). */
+
+export const W0: Lesson[] = [
+  {
+    id: 'w0-l1',
+    world: 0,
+    title: 'The morning after',
+    summary: 'Meet the team, see what happened last night, and learn what GRC actually means.',
+    minutes: 4,
+    beats: [
+      {
+        kind: 'scene',
+        id: 'w0-l1-s1',
+        setting: 'Novaterra Tower, Mumbai · 7:40 a.m., the morning after',
+        ambience: 'amb-night',
+        sfx: 'message',
+        lines: [
+          { who: 'narrator', text: 'At 2:47 a.m., ARIA, the company’s AI assistant, flagged something odd: a support agent’s laptop was logging in to the customer database from a city the agent has never visited.' },
+          { who: 'meera', text: 'You must be {name}. Welcome to your first day at Novaterra Pay. Bad timing, but you’ll learn more today than most people learn in a month.' },
+          { who: 'meera', text: 'Here’s what happened. Someone sent a support agent a fake login page. The agent typed in their password, and the attacker used it to get into our systems.' },
+          { who: 'you', text: 'So what does GRC do now? Isn’t this the security team’s job?' },
+          { who: 'meera', text: 'The security team fights the fire. GRC makes sure we know what we protect, what could go wrong, who decides, and which rules we must follow, before, during and after a night like this.' },
+        ],
+      },
+      {
+        kind: 'concept',
+        id: 'w0-l1-c1',
+        title: 'GRC in one sentence',
+        plain: 'GRC stands for governance, risk management and compliance. Think of a company as a ship. Governance decides where the ship goes and who steers. Risk management watches for rocks and storms. Compliance makes sure the ship follows the law of the sea and its own rules.',
+        detail: 'OCEG, which says it created the term GRC, describes it as the set of capabilities that help an organisation reliably achieve its objectives, address uncertainty and act with integrity. The three parts work best together, which is why they share one name.',
+        example: 'Governance: the board decides security is a priority and names who is accountable. Risk management: spotting that more staff could be tricked by fake login pages. Compliance: meeting the security promises in our contracts and the laws we must follow.',
+        formal: { text: 'the ability to reliably achieve objectives, address uncertainty, and act with integrity', source: 'oceg-grc', label: 'OCEG’s description of Principled Performance, the outcome GRC exists to produce' },
+        visual: 'grc',
+        sources: ['oceg-grc'],
+        terms: ['grc', 'governance', 'risk-management', 'compliance'],
+      },
+      {
+        kind: 'question',
+        id: 'w0-l1-q1',
+        q: {
+          type: 'sort',
+          prompt: 'Meera hands you four sticky notes from last night’s meeting. Which part of GRC does each one belong to?',
+          buckets: ['Governance', 'Risk management', 'Compliance'],
+          items: [
+            { text: 'The board names the COO as accountable for the incident response', bucket: 0 },
+            { text: 'Listing what could go wrong if more staff get tricked by fake login pages', bucket: 1 },
+            { text: 'Checking we meet the security clauses in our bank partner’s contract', bucket: 2 },
+            { text: 'Deciding who is allowed to approve a security exception', bucket: 0 },
+          ],
+          explain: 'Governance is about direction, decisions and accountability. Risk management is about what could go wrong, how likely it is and how much it would hurt. Compliance is about meeting obligations: laws, regulations, contracts, standards and your own policies.',
+          sources: ['oceg-grc'],
+        },
+      },
+      {
+        kind: 'choice',
+        id: 'w0-l1-ch1',
+        who: 'kabir',
+        prompt: 'Kabir Sethi, the COO, walks in: “Let’s keep this quiet. Delete that laptop’s logs so nobody panics, and we move on.” What do you say?',
+        options: [
+          {
+            text: 'Delete them. He’s the COO.',
+            outcome: 'Meera stops you just in time. “Logs are evidence. Without them we can’t work out what the attacker touched, and we can’t show anyone we handled this properly.”',
+            trust: -10,
+            trail: 'Agreed to delete incident logs. Meera reversed the decision.',
+            good: false,
+          },
+          {
+            text: 'Keep the logs and explain that they’re evidence of what happened.',
+            outcome: 'Kabir frowns, but Meera nods. “Right. The logs tell us exactly what the attacker touched. Deleting them would destroy evidence we need.”',
+            trust: 10,
+            trail: 'Refused to delete incident logs and explained they are evidence.',
+            good: true,
+          },
+          {
+            text: 'Say nothing and wait for someone else to decide.',
+            outcome: 'Meera steps in. “Staying quiet is a decision too. In GRC you speak up, and then the person who’s accountable decides.”',
+            trust: -3,
+            trail: 'Stayed silent when asked to delete incident logs.',
+            good: false,
+          },
+        ],
+      },
+      {
+        kind: 'scene',
+        id: 'w0-l1-s2',
+        lines: [
+          { who: 'meera', text: 'Good. That’s the job in one moment: protect the facts, then help people decide well.' },
+          { who: 'meera', text: 'Your first task is to work out what the attacker actually damaged. For that, you need the three things security protects.' },
+        ],
+      },
+      {
+        kind: 'recap',
+        id: 'w0-l1-r',
+        points: [
+          'GRC means governance, risk management and compliance working together.',
+          'Governance sets direction and accountability, risk management deals with uncertainty, and compliance meets obligations.',
+          'Evidence such as logs must be protected, especially after an incident.',
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'w0-l2',
+    world: 0,
+    title: 'What are we protecting?',
+    summary: 'The CIA triad: confidentiality, integrity and availability.',
+    minutes: 4,
+    beats: [
+      {
+        kind: 'scene',
+        id: 'w0-l2-s1',
+        setting: 'Floor 1, incident room · 8:15 a.m.',
+        ambience: 'amb-office',
+        sfx: 'message',
+        lines: [
+          { who: 'aria', text: 'Overnight summary ready. Three problems found.', glitch: true },
+          { who: 'aria', text: 'One: the attacker viewed 12,400 customer email addresses and phone numbers.' },
+          { who: 'aria', text: 'Two: the payout bank accounts of 37 merchants were changed to accounts the attacker controls.' },
+          { who: 'aria', text: 'Three: we shut down the payout service for three hours to stop the attack. Merchants could not get paid.' },
+          { who: 'meera', text: 'Each of those hurts something different. Security people sort damage into three buckets. Learn them once and you’ll use them for the rest of your career.' },
+        ],
+      },
+      {
+        kind: 'concept',
+        id: 'w0-l2-c1',
+        title: 'The CIA triad',
+        plain: 'Security protects three things about information, nicknamed the CIA triad (nothing to do with spies). Confidentiality: only the right people can see it. Integrity: it stays correct, and nobody changes or destroys it without permission. Availability: the people who are allowed to use it can get to it when they need it.',
+        example: 'Last night had all three. Customer details being viewed is a confidentiality problem. Merchants’ bank accounts being changed is an integrity problem. The three-hour payout outage is an availability problem.',
+        formal: { text: 'Guarding against improper information modification or destruction', source: 'nist-integrity', label: 'How NIST’s glossary begins its definition of integrity (from US federal law, 44 U.S.C.)' },
+        visual: 'cia',
+        sources: ['nist-confidentiality', 'nist-integrity', 'nist-availability'],
+        terms: ['cia-triad', 'confidentiality', 'integrity', 'availability'],
+      },
+      {
+        kind: 'question',
+        id: 'w0-l2-q1',
+        q: {
+          type: 'sort',
+          prompt: 'Which part of the CIA triad does each event mainly hurt?',
+          buckets: ['Confidentiality', 'Integrity', 'Availability'],
+          items: [
+            { text: 'A stranger reads salary slips left on a shared printer', bucket: 0 },
+            { text: 'Someone edits an invoice to change the amount owed', bucket: 1 },
+            { text: 'A power cut takes the payments website offline for an hour', bucket: 2 },
+            { text: 'An employee emails the customer list to their personal email account', bucket: 0 },
+            { text: 'A database crash means support can’t look up any orders', bucket: 2 },
+          ],
+          explain: 'Seeing what you shouldn’t is confidentiality. Changing what you shouldn’t is integrity. Not being able to reach what you need is availability.',
+          sources: ['nist-confidentiality', 'nist-integrity', 'nist-availability'],
+        },
+      },
+      {
+        kind: 'question',
+        id: 'w0-l2-q2',
+        q: {
+          type: 'multi',
+          prompt: 'The attacker changed 37 merchants’ bank details, and then the payout service had to be shut down. Which two parts of the triad were hit? Pick two.',
+          options: ['Confidentiality', 'Integrity', 'Availability'],
+          answers: [1, 2],
+          explain: 'Changing bank details without permission breaks integrity. Shutting the service so merchants couldn’t be paid breaks availability.',
+          sources: ['nist-integrity', 'nist-availability'],
+        },
+      },
+      {
+        kind: 'scene',
+        id: 'w0-l2-s2',
+        lines: [
+          { who: 'meera', text: 'Now you know what we protect. Next: the rulebook that says how we protect it.' },
+        ],
+      },
+      {
+        kind: 'recap',
+        id: 'w0-l2-r',
+        points: [
+          'Confidentiality: only the right people can see information.',
+          'Integrity: information stays correct and isn’t changed or destroyed without permission.',
+          'Availability: authorised people can use information when they need it.',
+          'One incident can hit more than one part of the triad.',
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'w0-l3',
+    world: 0,
+    title: 'The rulebook',
+    summary: 'Policies, standards, procedures and guidelines, and how they fit together.',
+    minutes: 4,
+    beats: [
+      {
+        kind: 'scene',
+        id: 'w0-l3-s1',
+        setting: 'Floor 1, Meera’s desk · 10:05 a.m.',
+        ambience: 'amb-office',
+        lines: [
+          { who: 'kabir', text: 'Why do we even need a 40-page security policy? Nobody reads it.' },
+          { who: 'meera', text: 'Nobody needs to read all of it. A policy says what we want and why. The detail sits underneath, in standards and procedures. Let me show {name}.' },
+        ],
+      },
+      {
+        kind: 'concept',
+        id: 'w0-l3-c1',
+        title: 'Four kinds of rule documents',
+        plain: 'Rules come in layers, from “what and why” down to “exactly how”. A policy is management’s high-level statement of what must happen and why. A standard is a specific, mandatory requirement that supports the policy. A procedure gives step-by-step instructions for doing it. A guideline is helpful advice that’s recommended but not mandatory.',
+        example: 'The attack worked with nothing more than a stolen password. Meera’s fix: the access standard now makes multi-factor authentication (MFA) mandatory, so a password alone isn’t enough, and a new procedure explains how to set it up, step by step.',
+        formal: { text: 'a detailed description of the steps necessary to perform specific operations', source: 'isaca-glossary', label: 'Part of ISACA’s glossary definition of a procedure' },
+        visual: 'docs',
+        sources: ['isaca-glossary', 'scf-policy-standard', 'nist-infosec-policy'],
+        terms: ['policy', 'standard', 'procedure', 'guideline'],
+      },
+      {
+        kind: 'question',
+        id: 'w0-l3-q1',
+        q: {
+          type: 'sort',
+          prompt: 'Label each document.',
+          buckets: ['Policy', 'Standard', 'Procedure', 'Guideline'],
+          items: [
+            { text: '“Novaterra protects customer data and holds every team accountable for it.”', bucket: 0 },
+            { text: '“All company laptops must use full-disk encryption.”', bucket: 1 },
+            { text: '“1. Open Settings. 2. Choose Security. 3. Turn on encryption and save the recovery key in the vault.”', bucket: 2 },
+            { text: '“We recommend using a password manager to create long, unique passwords.”', bucket: 3 },
+          ],
+          explain: 'The policy states intent and accountability. The standard sets a specific mandatory requirement. The procedure gives the steps. The guideline recommends good practice without making it mandatory.',
+          sources: ['scf-policy-standard', 'isaca-glossary'],
+        },
+      },
+      {
+        kind: 'question',
+        id: 'w0-l3-q2',
+        q: {
+          type: 'single',
+          prompt: 'Kabir says: “The guideline says to use a password manager, so anyone who doesn’t is breaking the rules.” Is he right?',
+          options: [
+            'Yes. Every security document is mandatory.',
+            'No. Guidelines are recommendations, not mandatory rules.',
+            'Only if the guideline is longer than one page.',
+          ],
+          answer: 1,
+          explain: 'Guidelines are recommended practice. If Novaterra wanted password managers to be mandatory, it would put that in a standard.',
+          sources: ['scf-policy-standard'],
+        },
+      },
+      {
+        kind: 'scene',
+        id: 'w0-l3-s2',
+        lines: [
+          { who: 'meera', text: 'Rules are only half the story. What actually stops attacks are controls. That’s next.' },
+        ],
+      },
+      {
+        kind: 'recap',
+        id: 'w0-l3-r',
+        points: [
+          'Policy: what we want and why, from management.',
+          'Standard: a specific mandatory requirement that supports the policy.',
+          'Procedure: the step-by-step how.',
+          'Guideline: recommended good practice, not mandatory.',
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 'w0-l4',
+    world: 0,
+    title: 'Controls: the safeguards',
+    summary: 'Preventive, detective and corrective controls, and how ISO 27001 groups them.',
+    minutes: 5,
+    beats: [
+      {
+        kind: 'scene',
+        id: 'w0-l4-s1',
+        setting: 'Floor 1, incident room · 1:30 p.m.',
+        ambience: 'amb-office',
+        lines: [
+          { who: 'aria', text: 'Recommendation: buy more firewalls.', glitch: true },
+          { who: 'meera', text: 'ARIA, not every problem is a firewall problem.' },
+          { who: 'meera', text: '{name}, a control is any safeguard that reduces risk. It can be a lock, a rule, a training session or a piece of software.' },
+        ],
+      },
+      {
+        kind: 'concept',
+        id: 'w0-l4-c1',
+        title: 'What is a control?',
+        plain: 'A control is a safeguard or countermeasure that protects information. It can be technology (MFA, encryption), something physical (a locked server room), a people measure (security training) or an organisational one (a policy or an approval step).',
+        detail: 'Controls are often described by when they act. Preventive controls stop something before it happens. Detective controls notice it while it’s happening or afterwards. Corrective controls fix the damage and get things back to normal.',
+        example: 'MFA would have blocked a login made with only the stolen password (preventive). ARIA’s 2:47 a.m. alert spotted the attack (detective). Restoring the merchants’ real bank details from backup fixed the damage (corrective).',
+        formal: { text: 'A safeguard or countermeasure prescribed for an information system or an organization', source: 'nist-security-control', label: 'How NIST’s glossary begins its definition of a security control' },
+        visual: 'controls',
+        sources: ['nist-security-control', 'ey-27002'],
+        terms: ['control', 'preventive-control', 'detective-control', 'corrective-control'],
+      },
+      {
+        kind: 'concept',
+        id: 'w0-l4-c2',
+        title: 'How ISO 27001 groups its controls',
+        plain: 'ISO/IEC 27001:2022 is the world’s best-known information security standard. Its Annex A lists 93 controls in four themes: organizational (37), people (8), physical (14) and technological (34). You’ll work through them properly on Floor 3.',
+        detail: 'Its companion guide, ISO/IEC 27002:2022, also tags each control with attributes. One of them is the control type: preventive, detective or corrective, the same three you just learned.',
+        visual: 'themes',
+        sources: ['levelblue-27002', 'ey-27002', 'iso-27001'],
+        terms: ['annex-a'],
+      },
+      {
+        kind: 'question',
+        id: 'w0-l4-q1',
+        q: {
+          type: 'sort',
+          prompt: 'Is each control preventive, detective or corrective?',
+          buckets: ['Preventive', 'Detective', 'Corrective'],
+          items: [
+            { text: 'Multi-factor authentication on staff logins', bucket: 0 },
+            { text: 'An alert when someone logs in from a new country', bucket: 1 },
+            { text: 'Restoring files from last night’s backup', bucket: 2 },
+            { text: 'A badge reader on the server room door', bucket: 0 },
+            { text: 'Reviewing access logs every week', bucket: 1 },
+            { text: 'Resetting the stolen password and cleaning the hacked laptop', bucket: 2 },
+          ],
+          explain: 'Preventive controls act before an incident, detective controls spot it, and corrective controls fix the damage afterwards.',
+          sources: ['ey-27002'],
+        },
+      },
+      {
+        kind: 'question',
+        id: 'w0-l4-q2',
+        q: {
+          type: 'sort',
+          prompt: 'Which ISO 27001:2022 theme does each control belong to?',
+          buckets: ['Organizational', 'People', 'Physical', 'Technological'],
+          items: [
+            { text: 'Information security policies', bucket: 0 },
+            { text: 'Security awareness training for staff', bucket: 1 },
+            { text: 'Monitoring the building with CCTV', bucket: 2 },
+            { text: 'Using encryption', bucket: 3 },
+            { text: 'Background checks on job candidates', bucket: 1 },
+            { text: 'Security clauses in supplier agreements', bucket: 0 },
+          ],
+          explain: 'Organizational controls cover policies and how the company manages security, including suppliers. People controls cover staff, from screening to training. Physical controls protect places and equipment. Technological controls are built into systems, like encryption.',
+          sources: ['levelblue-27002'],
+        },
+      },
+      {
+        kind: 'question',
+        id: 'w0-l4-q3',
+        q: {
+          type: 'single',
+          prompt: 'Which control would most likely have stopped the attacker from logging in with only the stolen password?',
+          options: [
+            'Multi-factor authentication (preventive)',
+            'A weekly log review (detective)',
+            'Nightly backups (corrective)',
+            'A longer privacy notice on the website',
+          ],
+          answer: 0,
+          explain: 'With MFA, a password alone isn’t enough to log in. Log reviews and backups are still valuable, but they act after the attacker is already in.',
+          sources: ['nist-security-control'],
+        },
+      },
+      {
+        kind: 'scene',
+        id: 'w0-l4-s2',
+        lines: [
+          { who: 'meera', text: 'That’s Floor 1 done. Tomorrow Kabir wants to launch a new feature in two weeks, and everyone will ask how risky it is.' },
+          { who: 'meera', text: 'Floor 2 teaches you to answer with numbers, not vibes.' },
+        ],
+      },
+      {
+        kind: 'recap',
+        id: 'w0-l4-r',
+        points: [
+          'A control is a safeguard that reduces risk: technical, physical, people or organisational.',
+          'Preventive controls stop, detective controls spot, corrective controls fix.',
+          'ISO 27001:2022 Annex A has 93 controls in four themes.',
+        ],
+      },
+    ],
+  },
+]

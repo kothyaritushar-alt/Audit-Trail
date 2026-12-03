@@ -1,0 +1,29 @@
+# Roadmap
+
+Audit Trail is built in phases. Each floor of Novaterra Tower is one world. A floor ships only after its content has been researched against primary sources and checked by a separate fact-check pass (see [VERIFICATION.md](VERIFICATION.md)).
+
+## Phase 1 (shipped)
+
+- Game engine: 3D tower hub, lesson player, six question types, choices with consequences, boss battles, XP and ranks, badges, Codex, Memory Vault (spaced repetition), audit trail log, Portfolio Forge, settings, save export and import.
+- Floor 1, **Day Zero**: what GRC is, the CIA triad, policies, standards, procedures and guidelines, controls and ISO 27001 Annex A themes.
+- Floor 2, **The Risk Engine**: risk, the four building blocks, heat maps, inherent and residual risk, SLE, ARO, ALE, FAIR, appetite and tolerance, the risk register, risk responses, and the Launch Committee boss.
+- Portfolio Forge: risk register with Markdown and CSV export.
+
+## Next floors
+
+| Floor | World | What it will teach |
+|---|---|---|
+| 3 | The Certification Siege | ISO/IEC 27001:2022 clauses 4–10, Annex A in depth, Statement of Applicability, internal audit, Stage 1 and Stage 2 certification audits, nonconformities. Forge: Statement of Applicability builder. |
+| 4 | The Federal Grid | NIST CSF 2.0 (including Govern), profiles and tiers, SP 800-53 Rev. 5 (Release 5.2.0), the Risk Management Framework. |
+| 5 | The Six-Hour Clock | Incident response lifecycle, CERT-In Directions (six-hour reporting), evidence handling, breach-notice comparison across laws. Live incident clock boss. |
+| 6 | Bharat Data Vault | DPDP Act 2023 and DPDP Rules 2025 with their phased commencement, consent and notice, Significant Data Fiduciaries, the Data Protection Board; RBI and SEBI CSCRF overview. Forge: DPDP readiness assessment. |
+| 7 | Borderless | GDPR, DPIAs, privacy by design, cross-border transfers. |
+| 8 | The Hospital Contract | HIPAA Privacy, Security and Breach Notification Rules, BAAs, and the status of the proposed Security Rule overhaul. |
+| 9 | The Payment Gateway | PCI DSS v4.0.1: scoping, the 12 requirements, SAQ vs RoC, customized approach. |
+| 10 | Chain of Trust | Third-party risk, SOC 2 Type I and II, business continuity (ISO 22301), BIA, RTO and RPO. Forge: vendor risk assessment. |
+| 11 | The Auditor’s Gauntlet | Audit planning, evidence, sampling, ITGCs, findings and CAPA, COBIT, the Three Lines Model. Auditor-interview boss. |
+| 12 | The Machine Mind | NIST AI RMF and its Generative AI Profile, ISO/IEC 42001, ISO/IEC 23894, EU AI Act (with the Digital Omnibus timeline changes), OWASP Top 10 for LLM applications, AI impact assessments. |
+| 13 | The Boardroom | KRIs and KPIs, board reporting, control crosswalks, continuous control monitoring, compliance as code (OSCAL). |
+| Crown | Capstone | Run a full readiness programme for Novaterra; the result becomes a portfolio. |
+
+Also planned: Interview Arena (mock GRC interviews with scoring rubrics), Crosswalk Explorer, Regulation Radar (dated changelog of rule changes), and lessons tagged to ISACA CISA, CISM, CRISC and AAISM exam areas.
