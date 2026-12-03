@@ -8,6 +8,12 @@ The breach happened at 2:47 a.m. You start as a GRC intern at Novaterra Pay, a f
 
 **Play it:** https://kothyaritushar-alt.github.io/Audit-Trail/
 
+
+
+https://github.com/user-attachments/assets/638f11e8-1799-4045-a154-3bb79dba9cea
+
+
+
 ## Why it exists
 
 Most GRC courses are slides and acronyms. Audit Trail teaches the same material through a story where your choices have consequences, and it holds itself to one rule: **every fact links to its official source.** Standards and laws change, so every source shows the date it was last checked, and the [verification log](docs/VERIFICATION.md) records each content review.
