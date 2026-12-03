@@ -32,6 +32,8 @@ export default function BossBattle({ id }: { id: string }) {
   const r = boss.rounds[round]
   const world = WORLDS[boss.world]
   const won = meter >= boss.goal
+  const ev = boss.mode === 'evidence'
+  const meterLabel = boss.meterLabel ?? 'Board confidence'
 
   function pick(i: number) {
     if (picked !== null) return
@@ -59,7 +61,7 @@ export default function BossBattle({ id }: { id: string }) {
     } else {
       setStamp('lose')
       void sound.play('stamp')
-      log('Lost the Launch Committee vote. Will retry with a better case.', 'decision')
+      log(boss.loseLog, 'decision')
     }
     setTimeout(() => setStamp(null), 1700)
   }
@@ -87,8 +89,8 @@ export default function BossBattle({ id }: { id: string }) {
       <div className="overlay-body">
         <div className="col" style={{ maxWidth: '58rem' }}>
           <p className="setting">{boss.setting}</p>
-          <div className="meter" aria-label={`Board confidence ${meter} of 100, goal ${boss.goal}`}>
-            <div className="meter-label"><b>Board confidence</b><span>{meter} / 100 · you need {boss.goal}</span></div>
+          <div className="meter" aria-label={`${meterLabel} ${meter} of 100, goal ${boss.goal}`}>
+            <div className="meter-label"><b>{meterLabel}</b><span>{meter} / 100 · you need {boss.goal}</span></div>
             <div className="meter-track">
               <div className="meter-fill" style={{ width: `${meter}%` }} />
               <div className="meter-goal" style={{ left: `${boss.goal}%` }} />
@@ -104,7 +106,7 @@ export default function BossBattle({ id }: { id: string }) {
                 {phase === 'result' && (
                   <div style={{ display: 'flex', gap: '1.2rem', flexWrap: 'wrap' }}>
                     <span className="meta">You won {history.filter(Boolean).length} of {boss.rounds.length} rounds.</span>
-                    {won && <span className="meta" style={{ color: 'var(--amber)' }}>+200 XP · badge: Risk Whisperer</span>}
+                    {won && <span className="meta" style={{ color: 'var(--amber)' }}>+200 XP · badge: {boss.badge}</span>}
                   </div>
                 )}
               </div>
@@ -115,15 +117,30 @@ export default function BossBattle({ id }: { id: string }) {
             <div className="boss" style={{ '--who': opp.color } as CSSProperties}>
               <Portrait who={boss.opponent} />
               <div>
-                <p className="round-tag">Round {round + 1} of {boss.rounds.length} · {opp.name} says:</p>
+                <p className="round-tag">{ev ? 'Request' : 'Round'} {round + 1} of {boss.rounds.length} · {opp.name} {ev ? 'asks' : 'says'}:</p>
                 <p className="claim">{r.claim}</p>
-                <div className="choice-opts">
-                  {r.options.map((o, i) => (
-                    <button key={i} type="button" className={`choice-opt${picked === i ? ' is-picked' : ''}`} disabled={picked !== null} onClick={() => pick(i)}>
-                      {o.text}
-                    </button>
-                  ))}
-                </div>
+                {ev ? (
+                  <div className="locker" role="group" aria-label="Evidence locker">
+                    {r.options.map((o, i) => {
+                      const state = picked === null ? '' : picked === i ? (o.good ? ' is-accepted' : ' is-finding') : ' is-dim'
+                      return (
+                        <button key={i} type="button" className={`ev-card${state}`} disabled={picked !== null} onClick={() => pick(i)}>
+                          <span className="ev-tab">{o.kind ?? 'Evidence'}</span>
+                          <span className="ev-text">{o.text}</span>
+                          {picked === i && <span className="ev-mark" aria-hidden>{o.good ? 'Accepted' : 'Finding'}</span>}
+                        </button>
+                      )
+                    })}
+                  </div>
+                ) : (
+                  <div className="choice-opts">
+                    {r.options.map((o, i) => (
+                      <button key={i} type="button" className={`choice-opt${picked === i ? ' is-picked' : ''}`} disabled={picked !== null} onClick={() => pick(i)}>
+                        {o.text}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {opt && (
                   <div className={`outcome ${opt.good ? 'is-good' : 'is-bad'}`} role="status">
                     <div style={{ display: 'grid', gridTemplateColumns: '3rem 1fr', gap: '0.8rem' }}>
@@ -131,7 +148,7 @@ export default function BossBattle({ id }: { id: string }) {
                       <div>
                         <p><b>{opp.name}:</b> “{opt.reply}”</p>
                         <p className="note-red" style={{ color: opt.good ? 'var(--green-glow)' : '#ff8a80' }}>Meera’s note: {opt.why}</p>
-                        <span className={`delta ${opt.good ? 'up' : 'down'}`}>Board confidence {opt.good ? '+15' : '−8'}</span>
+                        <span className={`delta ${opt.good ? 'up' : 'down'}`}>{meterLabel} {opt.good ? '+15' : '−8'}</span>
                       </div>
                     </div>
                   </div>
@@ -159,11 +176,11 @@ export default function BossBattle({ id }: { id: string }) {
         {phase === 'intro' && (
           introLine < boss.intro.length - 1
             ? <button className="btn btn-primary btn-lg" onClick={() => { setIntroLine(introLine + 1); void sound.play('ui-click', 0.6) }} autoFocus>Continue</button>
-            : <button className="btn btn-primary btn-lg" onClick={() => { setPhase('round'); setIntroLine(0); void sound.play('boss-hit', 0.6) }} autoFocus>Start the battle</button>
+            : <button className="btn btn-primary btn-lg" onClick={() => { setPhase('round'); setIntroLine(0); void sound.play('boss-hit', 0.6) }} autoFocus>{ev ? 'Open the evidence locker' : 'Start the battle'}</button>
         )}
         {phase === 'round' && (
           <button className="btn btn-primary btn-lg" disabled={picked === null} onClick={nextRound}>
-            {picked === null ? 'Choose your answer' : round < boss.rounds.length - 1 ? 'Next round' : 'See the verdict'}
+            {picked === null ? (ev ? 'Pick your evidence' : 'Choose your answer') : round < boss.rounds.length - 1 ? 'Next round' : 'See the verdict'}
           </button>
         )}
         {phase === 'result' && (
@@ -177,7 +194,7 @@ export default function BossBattle({ id }: { id: string }) {
                 </>
         )}
       </footer>
-      {stamp && <Stamp text={stamp === 'win' ? 'Approved' : 'Adjourned'} sub={stamp === 'win' ? 'with conditions' : 'try again'} red={stamp === 'lose'} />}
+      {stamp && <Stamp text={boss.stamps[stamp][0]} sub={boss.stamps[stamp][1]} red={stamp === 'lose'} />}
     </div>
   )
 }

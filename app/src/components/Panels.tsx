@@ -3,7 +3,8 @@ import { TERMS } from '../content/glossary'
 import { CHECKED_ON, SOURCES } from '../content/sources'
 import { LESSONS, WORLDS } from '../content/worlds'
 import type { QuestionBeat } from '../content/types'
-import { RANKS, SAMPLE_REGISTER, rankFor, useGame, type RiskRow } from '../state/store'
+import { RANKS, SAMPLE_REGISTER, rankFor, useGame, type RiskRow, type SoaRow } from '../state/store'
+import { ANNEX_A, type AnnexControl, type Theme } from '../content/annexA'
 import { sound } from '../audio/sound'
 import QuestionCard from './QuestionCard'
 import { heatColor } from './ConceptVisual'
@@ -153,8 +154,8 @@ function download(name: string, text: string, type: string) {
 
 const csvCell = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`
 
-export function Forge() {
-  const { register, setRegister, open, playerName, log, toast } = useGame()
+function RegisterForge() {
+  const { register, setRegister, playerName, log, toast } = useGame()
   const rows = register
   const update = (i: number, patch: Partial<RiskRow>) => setRegister(rows.map((r, k) => (k === i ? { ...r, ...patch } : r)))
   const add = () => setRegister([...rows, { id: `R-${String(rows.length + 1).padStart(2, '0')}`, risk: '', category: '', likelihood: 3, impact: 3, response: '', plan: '', owner: '', status: 'Open' }])
@@ -179,7 +180,7 @@ export function Forge() {
   const missing = rows.filter((r) => !r.risk.trim() || !r.owner.trim() || !r.response).length
 
   return (
-    <Modal title="Portfolio Forge: risk register" onClose={() => open(null)} wide>
+    <>
       <p className="drawer-intro">Your own risk register for Novaterra. Edit the sample risks, add your own, then export it. A Markdown file drops straight into a GitHub repository as a portfolio piece. Scores update as you type.</p>
       <div className="paper on-paper" style={{ padding: '1rem 1rem 1rem 3rem' }}>
         <div className="forge-table-wrap">
@@ -215,6 +216,127 @@ export function Forge() {
           <button className="btn btn-quiet" onClick={() => setRegister(SAMPLE_REGISTER)}>Reset to the sample</button>
         </div>
       </div>
+    </>
+  )
+}
+
+/* ---------------------------------------------------------------- Forge: Statement of Applicability */
+const THEMES: (Theme | 'All')[] = ['All', 'Organizational', 'People', 'Physical', 'Technological']
+const STATUSES: SoaRow['status'][] = ['Implemented', 'Partially implemented', 'Planned', 'Not implemented']
+
+function SoaForge() {
+  const { soa, setSoa, resetSoa, playerName, log, toast } = useGame()
+  const [theme, setTheme] = useState<Theme | 'All'>('All')
+  const [q, setQ] = useState('')
+  const [onlyOpen, setOnlyOpen] = useState(false)
+  const row = (id: string): SoaRow => soa[id] ?? { applicable: '', why: '', status: '' }
+  const decided = ANNEX_A.filter((c) => row(c.id).applicable).length
+  const needs = ANNEX_A.filter((c) => { const r = row(c.id); return (r.applicable && !r.why.trim()) || (r.applicable === 'Yes' && !r.status) }).length
+  const shown = ANNEX_A.filter((c) => (theme === 'All' || c.theme === theme)
+    && (!onlyOpen || !row(c.id).applicable)
+    && (!q.trim() || `${c.id} ${c.title}`.toLowerCase().includes(q.trim().toLowerCase())))
+
+  const cols = ['Control', 'Title', 'Theme', 'Applicable', 'Justification', 'Implementation status']
+  const line = (c: AnnexControl) => { const r = row(c.id); return [`A.${c.id}`, c.title, c.theme, r.applicable || 'Not decided', r.why, r.applicable === 'Yes' ? r.status : r.applicable === 'No' ? 'Not applicable' : ''] }
+  const toCsv = () => [cols.map(csvCell).join(','), ...ANNEX_A.map((c) => line(c).map(csvCell).join(','))].join('\n')
+  const toMd = () => {
+    const esc = (v: string) => v.replace(/\|/g, '\\|').replace(/\n/g, ' ')
+    return [
+      `# Statement of Applicability: Novaterra Pay (fictional case study)`,
+      ``,
+      `Prepared by ${playerName || 'an Audit Trail player'} in Audit Trail against ISO/IEC 27001:2022 Annex A. ${decided} of ${ANNEX_A.length} controls decided.`,
+      ``,
+      `Clause 6.1.3 d) requires the SoA to contain the necessary controls, the justification for including them, whether they are implemented, and the justification for excluding any Annex A control.`,
+      ``,
+      `| ${cols.join(' | ')} |`,
+      `| ${cols.map(() => '---').join(' | ')} |`,
+      ...ANNEX_A.map((c) => `| ${line(c).map(esc).join(' | ')} |`),
+      ``,
+      `Control numbers and titles are from ISO/IEC 27001:2022 Annex A; the control text itself is not reproduced. Risk IDs (R-01 and so on) refer to the accompanying risk register.`,
+    ].join('\n')
+  }
+
+  return (
+    <>
+      <p className="drawer-intro">Decide, for every Annex A control, whether Novaterra needs it, why, and whether it’s in place. The sample rows show worked examples; the rest are yours. Export it for GitHub when you’re done.</p>
+      <div className="soa-bar">
+        <div className="soa-progress" aria-label={`${decided} of ${ANNEX_A.length} controls decided`}>
+          <b>{decided}</b> of {ANNEX_A.length} decided
+          <span className="soa-track"><i style={{ width: `${(decided / ANNEX_A.length) * 100}%` }} /></span>
+        </div>
+        <div className="soa-filters" role="group" aria-label="Filter by theme">
+          {THEMES.map((t) => (
+            <button key={t} type="button" className={`fchip${theme === t ? ' is-on' : ''}`} aria-pressed={theme === t} onClick={() => setTheme(t)}>
+              {t}{t !== 'All' && <span> {ANNEX_A.filter((c) => c.theme === t).length}</span>}
+            </button>
+          ))}
+          <label className="fchip fchip-check"><input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} /> Undecided only</label>
+          <input className="soa-search" type="search" placeholder="Search controls" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search controls" />
+        </div>
+      </div>
+      <div className="paper on-paper" style={{ padding: '1rem 1rem 1rem 3rem' }}>
+        <div className="forge-table-wrap">
+          <table className="forge-table soa-table">
+            <thead>
+              <tr>{['Control', 'Applicable?', 'Justification', 'Status'].map((h) => <th key={h}>{h}</th>)}</tr>
+            </thead>
+            <tbody>
+              {shown.map((c) => {
+                const r = row(c.id)
+                return (
+                  <tr key={c.id} className={r.applicable === 'No' ? 'is-excluded' : ''}>
+                    <td className="soa-ctl">
+                      <b>A.{c.id}</b> {c.title}
+                      {c.isNew && <span className="tag-new">new in 2022</span>}
+                    </td>
+                    <td style={{ width: '7.5rem' }}>
+                      <select value={r.applicable} onChange={(e) => setSoa(c.id, { applicable: e.target.value as SoaRow['applicable'], status: e.target.value === 'No' ? '' : r.status })} aria-label={`Is A.${c.id} applicable?`}>
+                        <option value="">Not decided</option><option>Yes</option><option>No</option>
+                      </select>
+                    </td>
+                    <td style={{ minWidth: '18rem' }}>
+                      <textarea value={r.why} onChange={(e) => setSoa(c.id, { why: e.target.value })} aria-label={`Justification for A.${c.id}`}
+                        placeholder={r.applicable === 'No' ? 'A checkable fact that makes it unnecessary' : 'A risk ID, law, contract or business need'} />
+                    </td>
+                    <td style={{ width: '11rem' }}>
+                      <select value={r.status} disabled={r.applicable !== 'Yes'} onChange={(e) => setSoa(c.id, { status: e.target.value as SoaRow['status'] })} aria-label={`Implementation status of A.${c.id}`}>
+                        <option value="">{r.applicable === 'No' ? 'Not applicable' : 'Choose'}</option>
+                        {STATUSES.map((st) => <option key={st}>{st}</option>)}
+                      </select>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+        {shown.length === 0 && <p className="mute" style={{ margin: '1rem 0 0' }}>No controls match. Clear the search or filters.</p>}
+        {needs > 0 && <p className="note-red">Meera’s check: {needs} {needs === 1 ? 'decision needs' : 'decisions need'} a justification or an implementation status.</p>}
+        <p className="mute" style={{ fontSize: '0.8rem', margin: '0.8rem 0 0' }}>Control numbers and titles: ISO/IEC 27001:2022 Annex A, © ISO/IEC 2022. The control text itself isn’t reproduced; see the standard for it.</p>
+        <div className="forge-actions">
+          <button className="btn btn-primary" onClick={() => { download('statement-of-applicability.md', toMd(), 'text/markdown'); log('Exported Statement of Applicability (Markdown).', 'system'); toast('Statement of Applicability exported') }}>Export for GitHub (Markdown)</button>
+          <button className="btn btn-ghost" onClick={() => { download('statement-of-applicability.csv', toCsv(), 'text/csv'); log('Exported Statement of Applicability (CSV).', 'system'); toast('Statement of Applicability exported') }}>Export CSV (Excel, Sheets)</button>
+          <button className="btn btn-quiet" onClick={resetSoa}>Reset to the sample</button>
+        </div>
+      </div>
+    </>
+  )
+}
+
+export function Forge() {
+  const { open, completed } = useGame()
+  const soaOpen = !!completed['w2-l5']
+  const [tab, setTab] = useState<'register' | 'soa'>(soaOpen ? 'soa' : 'register')
+  return (
+    <Modal title="Portfolio Forge" onClose={() => open(null)} wide>
+      <div className="tabs" role="tablist" aria-label="Portfolio pieces">
+        <button type="button" role="tab" aria-selected={tab === 'register'} className={`tab${tab === 'register' ? ' is-on' : ''}`} onClick={() => setTab('register')}>Risk register</button>
+        <button type="button" role="tab" aria-selected={tab === 'soa'} className={`tab${tab === 'soa' ? ' is-on' : ''}`} disabled={!soaOpen} onClick={() => setTab('soa')}
+          title={soaOpen ? undefined : 'Unlocks after Floor 3: The Statement of Applicability'}>
+          Statement of Applicability{!soaOpen && <span className="mute"> · unlocks on Floor 3</span>}
+        </button>
+      </div>
+      {tab === 'register' ? <RegisterForge /> : <SoaForge />}
     </Modal>
   )
 }
@@ -227,6 +349,8 @@ export function Career() {
     { name: 'First Shift', got: !!completed['w0-l1'], how: 'Finish your first lesson' },
     { name: 'Floor 1 Cleared', got: WORLDS[0].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 1' },
     { name: 'Risk Whisperer', got: !!bossWins['b1-launch'], how: 'Win the Launch Committee' },
+    { name: 'Floor 3 Cleared', got: WORLDS[2].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 3' },
+    { name: 'Audit Ready', got: !!bossWins['b2-stage2'], how: 'Pass the Stage 2 audit' },
     { name: 'Lexicon', got: codex.length >= 20, how: 'Unlock 20 Codex terms' },
     { name: 'Trusted Voice', got: trust >= 70, how: 'Reach 70 company trust' },
   ]

@@ -9,11 +9,15 @@ Audit Trail is built in phases. Each floor of Novaterra Tower is one world. A fl
 - Floor 2, **The Risk Engine**: risk, the four building blocks, heat maps, inherent and residual risk, SLE, ARO, ALE, FAIR, appetite and tolerance, the risk register, risk responses, and the Launch Committee boss.
 - Portfolio Forge: risk register with Markdown and CSV export.
 
+## Phase 2 (shipped)
+
+- Floor 3, **The Certification Siege**: ISO/IEC 27001:2022 from what a certificate proves to the Stage 2 audit, in eight lessons framed as a 180-day countdown, with the Stage 2 Audit boss (an evidence locker).
+- New: spot-the-flaw document questions, an evidence-mode boss, Farah Siddiqui (lead auditor), a Statement of Applicability builder for all 93 Annex A controls in the Portfolio Forge, and a countdown-clock ambience.
+
 ## Next floors
 
 | Floor | World | What it will teach |
 |---|---|---|
-| 3 | The Certification Siege | ISO/IEC 27001:2022 clauses 4–10, Annex A in depth, Statement of Applicability, internal audit, Stage 1 and Stage 2 certification audits, nonconformities. Forge: Statement of Applicability builder. |
 | 4 | The Federal Grid | NIST CSF 2.0 (including Govern), profiles and tiers, SP 800-53 Rev. 5 (Release 5.2.0), the Risk Management Framework. |
 | 5 | The Six-Hour Clock | Incident response lifecycle, CERT-In Directions (six-hour reporting), evidence handling, breach-notice comparison across laws. Live incident clock boss. |
 | 6 | Bharat Data Vault | DPDP Act 2023 and DPDP Rules 2025 with their phased commencement, consent and notice, Significant Data Fiduciaries, the Data Protection Board; RBI and SEBI CSCRF overview. Forge: DPDP readiness assessment. |

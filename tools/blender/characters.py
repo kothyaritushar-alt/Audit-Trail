@@ -1,4 +1,4 @@
-"""Hologram comm-link busts for AUDIT TRAIL characters (Meera, Kabir, ARIA).
+"""Hologram comm-link busts for AUDIT TRAIL characters (Meera, Kabir, ARIA, Farah).
 
 Low-poly metaball sculptures with a fresnel hologram shader and wireframe overlay,
 rendered with Cycles on a transparent background.
@@ -268,7 +268,52 @@ def build_aria(scene):
     camera_and_lights(target=(0, 0, 0.66), dist=2.35, hexrim=col)
 
 
-BUILDERS = {"meera": build_meera, "kabir": build_kabir, "aria": build_aria}
+def build_farah(scene):
+    col = "#5cc8ff"
+    r = math.radians
+    hair = [
+        ("S", (0, 0.015, 1.0), (0.13, 0.145, 0.155), None),                    # hair cap
+        ("S", (-0.035, -0.06, 1.08), (0.085, 0.07, 0.04), (0, 0, r(-18))),      # side part sweep
+        ("S", (-0.105, 0.02, 0.9), (0.04, 0.1, 0.12), None),                    # bob, left
+        ("S", (0.105, 0.02, 0.9), (0.04, 0.1, 0.12), None),                     # bob, right
+        ("S", (0, 0.075, 0.9), (0.11, 0.06, 0.12), None),                       # bob, back
+    ]
+    collar = [("S", (0, -0.055, 0.69), (0.075, 0.055, 0.045), None)]
+    ob = sculpt("Farah", human_base(hair + collar, 0.28, 0.082))
+    m = holo_material("Farah_holo", col)
+    ob.data.materials.append(m)
+    add_wire(ob, wire_material("Farah_wire", col, 1.4))
+    wm = wire_material("Farah_trim", col, 3.0)
+    # slim blazer lapels
+    for sx in (-1, 1):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(sx * 0.088, -0.136, 0.5), rotation=(r(-8), r(sx * 24), 0))
+        lap = bpy.context.active_object
+        lap.scale = (0.02, 0.008, 0.15)
+        lap.data.materials.append(wm)
+    # lanyard from the collar down to an auditor badge
+    lm = wire_material("Farah_lanyard", col, 5.0)
+    for sx in (-1, 1):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.0028, depth=0.235, location=(sx * 0.026, -0.15, 0.555), rotation=(r(-4), r(sx * 12.8), 0))
+        bpy.context.active_object.data.materials.append(lm)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.162, 0.405), rotation=(r(-4), 0, 0))
+    badge = bpy.context.active_object
+    badge.scale = (0.046, 0.006, 0.064)
+    badge.data.materials.append(wire_material("Farah_badge", col, 8.0))
+    # small rectangular glasses
+    gm = wire_material("Farah_glass", col, 9.0)
+    for sx in (-1, 1):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(sx * 0.047, -0.142, 0.958))
+        lens = bpy.context.active_object
+        lens.scale = (0.036, 0.004, 0.022)
+        md = lens.modifiers.new("wf", "WIREFRAME")
+        md.thickness = 0.012
+        lens.data.materials.append(gm)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.003, depth=0.026, location=(0, -0.143, 0.962), rotation=(0, r(90), 0))
+    bpy.context.active_object.data.materials.append(gm)
+    camera_and_lights(target=(0, 0, 0.8), dist=1.75, hexrim=col)
+
+
+BUILDERS = {"meera": build_meera, "kabir": build_kabir, "aria": build_aria, "farah": build_farah}
 for name, fn in BUILDERS.items():
     if ONLY and name not in ONLY:
         continue

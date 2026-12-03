@@ -1,3 +1,4 @@
+import { BOSSES } from '../content/boss'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { LESSON_BY_ID, WORLDS } from '../content/worlds'
@@ -22,6 +23,30 @@ export interface RiskRow {
   plan: string
   owner: string
   status: 'Open' | 'In progress' | 'Closed'
+}
+
+export interface SoaRow {
+  applicable: 'Yes' | 'No' | ''
+  why: string
+  status: 'Implemented' | 'Partially implemented' | 'Planned' | 'Not implemented' | ''
+}
+
+/* A worked example for the fictional Novaterra case. Every other control starts undecided. */
+export const SAMPLE_SOA: Record<string, SoaRow> = {
+  '5.1': { applicable: 'Yes', why: 'Clause 5.2 requires an information security policy; Indus Ledger’s contract asks for documented policies.', status: 'Implemented' },
+  '5.15': { applicable: 'Yes', why: 'R-01: staff access to the payout console must be limited to those who need it.', status: 'Implemented' },
+  '5.17': { applicable: 'Yes', why: 'R-01: a phished staff password started the breach.', status: 'Implemented' },
+  '5.18': { applicable: 'Yes', why: 'R-01: quarterly privileged access reviews (Q3 was late; corrective action recorded).', status: 'Implemented' },
+  '5.23': { applicable: 'Yes', why: 'R-02: the payments platform runs on a cloud provider; storage settings need rules.', status: 'Partially implemented' },
+  '5.26': { applicable: 'Yes', why: 'The breach showed we need a tested incident response process.', status: 'Implemented' },
+  '5.28': { applicable: 'Yes', why: 'Breach investigations need intact logs kept as evidence.', status: 'Implemented' },
+  '5.30': { applicable: 'Yes', why: 'R-03: the payout service runs in a single data centre.', status: 'Planned' },
+  '6.3': { applicable: 'Yes', why: 'R-01: phishing awareness training for all staff.', status: 'Implemented' },
+  '8.5': { applicable: 'Yes', why: 'R-01: multi-factor authentication for all staff logins.', status: 'Implemented' },
+  '8.9': { applicable: 'Yes', why: 'R-02: a misconfigured storage bucket could expose merchant data.', status: 'Planned' },
+  '8.13': { applicable: 'Yes', why: 'R-03: payout data must be recoverable after an outage.', status: 'Implemented' },
+  '8.16': { applicable: 'Yes', why: 'Unusual-login alerts need someone watching and acting on them.', status: 'Partially implemented' },
+  '8.30': { applicable: 'No', why: 'All software is built in-house; no development is outsourced (checked against the supplier list in March).', status: '' },
 }
 
 export interface Settings {
@@ -70,6 +95,7 @@ interface State {
   codex: string[]
   trail: TrailEntry[]
   register: RiskRow[]
+  soa: Record<string, SoaRow>
   forgeUnlocked: boolean
   seenTips: string[]
   settings: Settings
@@ -92,6 +118,8 @@ interface State {
   completeLesson: (id: string, correct: number, total: number) => void
   winBoss: (id: string) => void
   setRegister: (rows: RiskRow[]) => void
+  setSoa: (id: string, patch: Partial<SoaRow>) => void
+  resetSoa: () => void
   toast: (text: string, kind?: Toast['kind']) => void
   dismissRankUp: () => void
   seeTip: (id: string) => void
@@ -116,6 +144,7 @@ const initial = {
   codex: [] as string[],
   trail: [] as TrailEntry[],
   register: SAMPLE_REGISTER,
+  soa: SAMPLE_SOA,
   forgeUnlocked: false,
   seenTips: [] as string[],
   settings: { sfx: 0.8, ambience: 0.45, muted: false, motion: 'system', textSize: 'standard', quality: 'auto' } as Settings,
@@ -194,10 +223,15 @@ export const useGame = create<State>()(
         set({ bossWins: { ...get().bossWins, [id]: Date.now() } })
         if (first) {
           get().addXp(200)
-          get().log('Won the Launch Committee. Instant Payouts approved with conditions.', 'decision')
+          get().log(BOSSES[id]?.winLog ?? 'Won a boss battle.', 'decision')
         }
       },
       setRegister: (rows) => set({ register: rows }),
+      setSoa: (id, patch) => {
+        const cur = get().soa[id] ?? { applicable: '', why: '', status: '' }
+        set({ soa: { ...get().soa, [id]: { ...cur, ...patch } } })
+      },
+      resetSoa: () => set({ soa: SAMPLE_SOA }),
       toast: (text, kind = 'info') => {
         const id = toastId++
         set({ toasts: [...get().toasts, { id, text, kind }] })
@@ -207,7 +241,7 @@ export const useGame = create<State>()(
       seeTip: (id) => set({ seenTips: [...get().seenTips, id] }),
       setSettings: (s) => set({ settings: { ...get().settings, ...s } }),
       setHoverFloor: (f) => set({ hoverFloor: f }),
-      resetAll: () => set({ ...initial, register: SAMPLE_REGISTER, screen: { name: 'title' }, panel: null }),
+      resetAll: () => set({ ...initial, register: SAMPLE_REGISTER, soa: SAMPLE_SOA, screen: { name: 'title' }, panel: null }),
       importSave: (data) => {
         if (!data || typeof data !== 'object') return false
         const d = data as Partial<typeof initial>
@@ -220,7 +254,7 @@ export const useGame = create<State>()(
       name: 'audit-trail-save-v1',
       partialize: (s) => ({
         playerName: s.playerName, xp: s.xp, trust: s.trust, completed: s.completed, bossWins: s.bossWins,
-        answered: s.answered, vault: s.vault, codex: s.codex, trail: s.trail, register: s.register,
+        answered: s.answered, vault: s.vault, codex: s.codex, trail: s.trail, register: s.register, soa: s.soa,
         forgeUnlocked: s.forgeUnlocked, seenTips: s.seenTips, settings: s.settings,
       }),
     },

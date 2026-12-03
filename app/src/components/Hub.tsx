@@ -31,10 +31,10 @@ export function TopBar() {
         <span className="label-hide">Company trust</span> <b>{trust}</b>
       </span>
       <span className="spacer" />
-      <button type="button" className="icon-btn" onClick={() => open('codex')}>{Icon.codex}<span className="label-hide">Codex</span></button>
-      <button type="button" className="icon-btn" onClick={() => open('vault')}>{Icon.vault}<span className="label-hide">Memory Vault</span>{due > 0 && <span className="count">{due}</span>}</button>
-      <button type="button" className="icon-btn" onClick={() => open('trail')}>{Icon.trail}<span className="label-hide">Audit trail</span></button>
-      {forgeUnlocked && <button type="button" className="icon-btn" onClick={() => open('forge')}>{Icon.forge}<span className="label-hide">Portfolio Forge</span></button>}
+      <button type="button" className="icon-btn" aria-label="Codex" title="Codex" onClick={() => open('codex')}>{Icon.codex}<span className="label-hide">Codex</span></button>
+      <button type="button" className="icon-btn" aria-label={due > 0 ? `Memory Vault, ${due} due` : 'Memory Vault'} title="Memory Vault" onClick={() => open('vault')}>{Icon.vault}<span className="label-hide">Memory Vault</span>{due > 0 && <span className="count">{due}</span>}</button>
+      <button type="button" className="icon-btn" aria-label="Audit trail" title="Audit trail" onClick={() => open('trail')}>{Icon.trail}<span className="label-hide">Audit trail</span></button>
+      {forgeUnlocked && <button type="button" className="icon-btn" aria-label="Portfolio Forge" title="Portfolio Forge" onClick={() => open('forge')}>{Icon.forge}<span className="label-hide">Portfolio Forge</span></button>}
       <button type="button" className="icon-btn" onClick={() => open('settings')} aria-label="Settings">{Icon.settings}</button>
     </nav>
   )
@@ -56,17 +56,17 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
       <section className="paper next-card on-paper">
         {nu.kind === 'done' ? (
           <>
-            <span className="meta">Phase 1 complete</span>
-            <h2>Floors 1 and 2 cleared</h2>
-            <p>Floor 3, the ISO 27001 Certification Siege, arrives in the next update. Meanwhile, review your Memory Vault and polish your risk register in the Portfolio Forge.</p>
+            <span className="meta">Every open floor cleared</span>
+            <h2>Floors 1 to {WORLDS.filter((w) => w.open).length} cleared</h2>
+            <p>{(() => { const n = WORLDS.find((w) => !w.open); return n ? `Floor ${n.floor}, ${n.title}, arrives in a later update. ` : '' })()}Meanwhile, review your Memory Vault and polish your portfolio in the Portfolio Forge.</p>
           </>
         ) : (
           <>
             <span className="meta">Next up · Floor {WORLDS[nu.world].floor}</span>
             <h2>{nu.kind === 'lesson' ? LESSON_BY_ID[nu.id].title : `Boss: ${BOSSES[nu.id].title}`}</h2>
-            <p>{nu.kind === 'lesson' ? `${LESSON_BY_ID[nu.id].summary} About ${LESSON_BY_ID[nu.id].minutes} minutes.` : 'Use everything from this floor to win over the launch committee.'}</p>
+            <p>{nu.kind === 'lesson' ? `${LESSON_BY_ID[nu.id].summary} About ${LESSON_BY_ID[nu.id].minutes} minutes.` : BOSSES[nu.id].pitch}</p>
             <button type="button" className="btn btn-primary btn-lg btn-block" onClick={() => start(nu)}>
-              {nu.kind === 'lesson' ? (Object.keys(completed).length === 0 ? 'Start your first lesson' : 'Start lesson') : 'Enter the boardroom'}
+              {nu.kind === 'lesson' ? (Object.keys(completed).length === 0 ? 'Start your first lesson' : 'Start lesson') : BOSSES[nu.id].enterLabel}
             </button>
           </>
         )}
@@ -127,6 +127,7 @@ export function Coach() {
     if (!seenTips.includes('hub-1')) return { id: 'hub-1', text: 'This is Novaterra Tower. Each floor is a world of lessons. To begin, press the big yellow Start button. That’s all you need to do. Everything else you’ll learn as you go.' }
     if (completed['w0-l2'] && !seenTips.includes('hub-codex')) return { id: 'hub-codex', text: 'Every term you learn goes into your Codex at the top, with links to the official sources. Questions you miss wait in the Memory Vault.' }
     if (completed['w1-l4'] && !seenTips.includes('hub-forge')) return { id: 'hub-forge', text: 'The Portfolio Forge is open. Build your own risk register there and export it to GitHub as a work sample.' }
+    if (completed['w2-l5'] && !seenTips.includes('hub-soa')) return { id: 'hub-soa', text: 'The Portfolio Forge now has a Statement of Applicability builder with all 93 Annex A controls. Fill it in and export it next to your risk register.' }
     return null
   })()
   if (!tip) return null

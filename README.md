@@ -18,33 +18,36 @@ https://github.com/user-attachments/assets/638f11e8-1799-4045-a154-3bb79dba9cea
 
 Most GRC courses are slides and acronyms. Audit Trail teaches the same material through a story where your choices have consequences, and it holds itself to one rule: **every fact links to its official source.** Standards and laws change, so every source shows the date it was last checked, and the [verification log](docs/VERIFICATION.md) records each content review.
 
-## What’s inside (Phase 1)
+## What’s inside
 
 | | |
 |---|---|
 | **Floor 1, Day Zero** | What GRC is, the CIA triad, policies, standards, procedures and guidelines, preventive, detective and corrective controls, ISO 27001 Annex A themes |
 | **Floor 2, The Risk Engine** | Risk and its building blocks, heat maps, inherent and residual risk, SLE, ARO and ALE, FAIR, risk appetite and tolerance, the risk register, risk responses, and the **Launch Committee** boss battle |
-| **Floors 3 to 13** | ISO 27001, NIST CSF 2.0 and SP 800-53, CERT-In, DPDP Act and Rules, GDPR, HIPAA, PCI DSS, SOC 2 and third-party risk, audit, AI governance (NIST AI RMF, ISO/IEC 42001, EU AI Act) and board reporting. See the [roadmap](docs/ROADMAP.md). |
+| **Floor 3, The Certification Siege** | ISO/IEC 27001:2022 from first principles to certification: what a certificate proves and who may issue one (certification and accreditation, NABCB, Global ACI), clauses 4 to 10, scope and the 2024 climate amendment, Annex A and the 11 new controls, the Statement of Applicability, documents versus records, internal audit, management review, corrections versus corrective actions, Stage 1 and Stage 2 audits, major and minor nonconformities and the three-year cycle, and the **Stage 2 Audit** boss |
+| **Floors 4 to 13** | NIST CSF 2.0 and SP 800-53, CERT-In, DPDP Act and Rules, GDPR, HIPAA, PCI DSS, SOC 2 and third-party risk, audit, AI governance (NIST AI RMF, ISO/IEC 42001, EU AI Act) and board reporting. See the [roadmap](docs/ROADMAP.md). |
 
 ## How it plays
 
 - **Built for beginners.** One idea per screen, one big button that always says what happens next, plain words first and the official term second. Meera, your mentor, explains the game as you go.
-- **Story scenes** with a cast of hologram characters: Meera (Head of GRC), Kabir (a COO who wants to cut corners) and ARIA (the company AI, which gets its own floor later).
-- **Six question types:** single choice, multiple choice, sorting, ordering, number problems (in rupees) and a clickable risk heat map. Every answer comes with an explanation and its source.
+- **Story scenes** with a cast of hologram characters: Meera (Head of GRC), Kabir (a COO who wants to cut corners), ARIA (the company AI, which gets its own floor later) and Farah (the lead auditor from the certification body).
+- **Seven question types:** single choice, multiple choice, sorting, ordering, number problems (in rupees), a clickable risk heat map, and spot-the-flaw documents where you read a real-looking record and tap the line an auditor would challenge. Every answer comes with an explanation and its source.
 - **Decisions with consequences.** Your choices change company trust and are written to your **audit trail**, a timestamped log, because in GRC, what isn’t recorded didn’t happen.
-- **Boss battles.** Win over the launch committee by answering with risk, not fear.
+- **Boss battles.** Win over the launch committee by answering with risk, not fear. Then face the Stage 2 audit with an evidence locker: for each request, pick the evidence that actually proves it.
 - **Codex:** every term you learn, in plain words with the official wording and source.
 - **Memory Vault:** questions you miss come back on a spaced-repetition schedule (Leitner system).
-- **Portfolio Forge:** build your own risk register and export it as Markdown for your GitHub, or CSV for Excel and Google Sheets.
+- **Portfolio Forge:** build your own risk register and a Statement of Applicability covering all 93 ISO/IEC 27001:2022 Annex A controls, and export them as Markdown for your GitHub, or CSV for Excel and Google Sheets.
 - **Ranks and badges:** Intern → GRC Analyst → Senior Analyst → Lead Auditor → GRC Manager → CISO.
 - **Novaterra Tower in 3D:** modelled in Blender, rendered live in the browser with rain, reflections and floors that light up as you clear them.
-- **Original sound design:** rain on glass, building hum, stamps, chimes and a boardroom tension loop.
+- **Original sound design:** rain on glass, building hum, stamps, chimes, a boardroom tension loop and the ticking countdown clock of the certification siege.
 - **Accessible:** keyboard friendly, reduced-motion option, large-text option, adjustable or mutable sound, low-power 3D mode, works on phones.
 
 | | |
 |---|---|
 | ![Hub](docs/screenshots/hub.png) | ![Concept card](docs/screenshots/lesson.png) |
 | ![Heat map question](docs/screenshots/question.png) | ![Boss battle](docs/screenshots/boss.png) |
+| ![Spot-the-flaw document question](docs/screenshots/spot.png) | ![Stage 2 audit evidence locker](docs/screenshots/evidence.png) |
+| ![Statement of Applicability builder](docs/screenshots/soa.png) | |
 
 ## Accuracy policy
 

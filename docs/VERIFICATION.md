@@ -14,6 +14,8 @@ Audit Trail teaches real frameworks, laws and standards. This log records how co
 | Framework | Status at last check |
 |---|---|
 | ISO/IEC 27001 | 2022 edition plus Amendment 1:2024 (climate action); 93 Annex A controls in four themes; the 2013 transition ended 31 October 2025. |
+| ISO/IEC 17021-1 (rules for certification bodies) | 2015 edition still current. Source for Stage 1 and Stage 2, major and minor nonconformities, surveillance and recertification. |
+| Accreditation | IAF and ILAC were replaced by Global Accreditation Cooperation Incorporated (Global ACI) on 1 January 2026. ISO still points to IAF CertSearch for checking accredited certificates. NABCB (Quality Council of India) accredits ISMS certification bodies in India. |
 | NIST SP 800-53 | Rev. 5, Release 5.2.0 (27 August 2025). |
 | NIST AI RMF | Version 1.0 (January 2023); NIST lists a revised version as in progress. |
 | EU AI Act | Digital Omnibus on AI adopted in 2026: stand-alone (Annex III) high-risk obligations from 2 December 2027, product-embedded (Annex I) from 2 August 2028. |
@@ -26,7 +28,34 @@ Audit Trail teaches real frameworks, laws and standards. This log records how co
 
 | Date | Scope | Result |
 |---|---|---|
+| 3 December 2026 | Floor 3, the Stage 2 Audit boss, Floor 3 Codex terms, the Annex A control list and the sample Statement of Applicability | See below. |
 | 3 December 2026 | Floors 1 and 2, the Launch Committee boss, the Codex, the Forge sample register | See below. |
+
+### 3 December 2026: Floor 3, The Certification Siege (Phase 2 release)
+
+A separate reviewer checked every real-world claim, quiz answer key and source link in Floor 3, the Stage 2 Audit boss, the Floor 3 Codex terms, the 93 Annex A control numbers and titles, and the sample Statement of Applicability. Confirmed: all 18 quiz answer keys; all 93 Annex A numbers, titles and themes against the official ISO/IEC 27002:2022 preview, and the 11 controls marked new; clause titles, the scope sentence on excluding clauses 4 to 10 and the introduction sentence against the official ISO/IEC 27001:2022 preview; Amendment 1:2024 wording; the 31 October 2025 transition; ISO not certifying and accreditation not being compulsory; Global ACI replacing IAF and ILAC on 1 January 2026; NABCB’s role; and every ISO/IEC 17021-1:2015 rule used (stages, nonconformity grades, the six-month rule, surveillance and recertification, opportunities for improvement, auditors not suggesting causes or solutions, and separate certification decision-makers). These issues were found and fixed before release:
+
+| Issue | Fix |
+|---|---|
+| Recap and Codex said the scope must *include* interfaces and dependencies; clause 4.3 requires you to *consider* them | Reworded; now cites Advisera’s clause 4.3 page |
+| The clause 10.2 source didn’t separate correction from corrective action or list the 2022 steps | Replaced with a source that does; step one now includes dealing with the consequences |
+| Clause 6.3 (planning of changes) and the 114 → 93 control counts were cited to sources that don’t show them | Added ANAB’s 2013 vs 2022 comparison; removed a source that listed only 10 of the 11 new controls |
+| The official-preview source was cited for clauses the preview doesn’t show | Limited to clause titles and the scope and introduction sentences; specific sources added |
+| Management review inputs read as a complete list but missed several | Expanded the list and added a source for clause 9.3.2 |
+| “Nobody audits their own work” was presented as the rule | Now: clause 9.2 requires objective, impartial audits; in practice, nobody audits their own work |
+| An opportunity for improvement was written as a recommended fix (auditors must not prescribe solutions) | Rewritten as an observation; Codex entry corrected |
+| “Accredited certificates show up in IAF CertSearch” overstated coverage | Now “should appear”, with confirming via the accreditation body |
+| An ISO help article still pointed readers to IAF, which ceased operations on 1 January 2026 | Removed |
+| “ISO writes the standard” (ISO/IEC 27001 is joint ISO and IEC) | Now “ISO and IEC publish the standard” |
+| NABCB read as the only accreditation route in India | Added that certificates accredited by other Global ACI members are recognised |
+| ISMS certification rules didn’t mention ISO/IEC 27006-1:2024 or remote audits | Added; Stage 2 is “usually at your premises” |
+| The SoA example used 5.17 for multi-factor authentication | Now 8.5 Secure authentication |
+| The boss’s access-review evidence said “all four quarters” while Q4 was still due | Now “the last four quarters” |
+| Boss lines said one report “is clause 9.2” | Now “the kind of evidence clause 9.2 asks for”; logging (8.15) added next to evidence collection (5.28) |
+| Clause 7 summary said “people” where the clause covers resources | Now resources, competence, awareness, communication and documented information |
+| Interested party definition was narrower than ISO’s | Now includes those who believe they’re affected |
+
+Not changed: the reviewer suggested adding clause 8.1 to the documented-information list. The checklist it pointed to describes 8.1 documentation as strictly discretionary, so the list (which says “including”) was left as is.
 
 ### 3 December 2026: Floors 1 and 2 (Phase 1 release)
 

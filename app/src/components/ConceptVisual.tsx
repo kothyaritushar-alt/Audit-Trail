@@ -195,6 +195,182 @@ export default function ConceptVisual({ id }: { id: VisualId }) {
           <line x1="8" y1="82" x2="412" y2="82" stroke="#c9dcc9" strokeWidth="1" />
         </svg>
       )
+    case 'certchain': {
+      const boxes = [['ISO / IEC', '', 'writes the standard', MUTE], ['Accreditation', 'body', 'e.g. NABCB', AMBER], ['Certification', 'body', 'audits you', INK], ['Novaterra', '', 'gets the certificate', GREEN]] as const
+      return (
+        <svg viewBox="0 0 420 150" role="img" aria-label="Chain of trust: ISO and IEC write the standard; an accreditation body such as NABCB accredits the certification body; the certification body audits Novaterra, which receives the certificate">
+          <defs><marker id="ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill={INK} /></marker></defs>
+          {boxes.map(([a, a2, b, c], i) => (
+            <g key={a}>
+              <rect x={6 + i * 104} y={28} width={92} height={68} rx={9} fill="white" stroke={c} strokeWidth={2.4} />
+              <T x={52 + i * 104} y={a2 ? 50 : 56} s={11.5}>{a}</T>
+              {a2 && <T x={52 + i * 104} y={64} s={11.5}>{a2}</T>}
+              <T x={52 + i * 104} y={84} s={9.5} w={400} c={MUTE}>{b}</T>
+              {i < 3 && <path d={`M${99 + i * 104} 62 h10`} stroke={INK} strokeWidth={2} markerEnd="url(#ah2)" />}
+            </g>
+          ))}
+          <T x={156} y={20} s={10} w={400} c={MUTE}>accredits</T>
+          <T x={262} y={20} s={10} w={400} c={MUTE}>audits and certifies</T>
+          <T x={210} y={122} s={11.5} w={400} c={MUTE}>Accreditation bodies cooperate worldwide through Global ACI (since 2026).</T>
+          <T x={210} y={140} s={11.5} w={400} c={MUTE}>Check certificates in IAF CertSearch or with the accreditation body.</T>
+        </svg>
+      )
+    }
+    case 'clauses': {
+      const fl = [['10', 'Improvement'], ['9', 'Performance evaluation'], ['8', 'Operation'], ['7', 'Support'], ['6', 'Planning'], ['5', 'Leadership'], ['4', 'Context']]
+      return (
+        <svg viewBox="0 0 420 206" role="img" aria-label="Clauses 4 to 10 stacked like floors of a building, with Annex A as a separate reference list of 93 controls">
+          <polygon points="20,14 140,2 260,14" fill={INK} />
+          {fl.map(([n, name], i) => (
+            <g key={n}>
+              <rect x={20} y={16 + i * 25} width={240} height={22} rx={3} fill={i % 2 ? 'rgba(23,32,74,.08)' : 'white'} stroke={INK} strokeWidth={1.4} />
+              <T x={36} y={31 + i * 25} s={12} c={AMBER}>{n}</T>
+              <T x={56} y={31 + i * 25} s={12} a="start">{name}</T>
+            </g>
+          ))}
+          <line x1="20" y1="193" x2="260" y2="193" stroke={INK} strokeWidth="3" />
+          <T x={140} y={205} s={10.5} w={400} c={MUTE}>clauses 4 to 10: all mandatory</T>
+          <rect x={296} y={58} width={112} height={78} rx={9} fill="white" stroke={RED} strokeWidth={2} strokeDasharray="5 4" />
+          <T x={352} y={84} s={13} c={RED}>Annex A</T>
+          <T x={352} y={103} s={11} w={400}>93 controls</T>
+          <T x={352} y={121} s={10} w={400} c={MUTE}>a reference list</T>
+          <path d="M296 128 C 280 140, 272 140, 262 140" stroke={RED} strokeWidth={1.6} fill="none" strokeDasharray="3 3" />
+          <T x={352} y={160} s={10} w={400} c={MUTE}>compared against in 6.1.3,</T>
+          <T x={352} y={174} s={10} w={400} c={MUTE}>exclusions justified in the SoA</T>
+        </svg>
+      )
+    }
+    case 'scope':
+      return (
+        <svg viewBox="0 0 420 170" role="img" aria-label="The ISMS scope drawn around the payments platform, with interfaces to a cloud provider and a card network outside the boundary">
+          <rect x={14} y={14} width={262} height={128} rx={16} fill="rgba(31,157,99,.07)" stroke={GREEN} strokeWidth={2.4} strokeDasharray="8 5" />
+          <T x={28} y={36} a="start" s={12.5} c={GREEN}>ISMS scope: payments platform</T>
+          {['Onboarding', 'Settlement', 'Payouts and bank-detail changes'].map((t, i) => (
+            <g key={t}>
+              <rect x={30} y={48 + i * 30} width={230} height={24} rx={12} fill="white" stroke={INK} strokeWidth={1.3} />
+              <T x={145} y={64 + i * 30} s={11.5}>{t}</T>
+            </g>
+          ))}
+          {[['Cloud provider', 50], ['Card network', 104]].map(([t, y]) => (
+            <g key={t as string}>
+              <rect x={306} y={y as number} width={104} height={30} rx={8} fill="white" stroke={AMBER} strokeWidth={2} />
+              <T x={358} y={(y as number) + 19} s={11}>{t as string}</T>
+              <path d={`M276 ${(y as number) + 15} h28`} stroke={AMBER} strokeWidth={2} />
+            </g>
+          ))}
+          <T x={358} y={42} s={10} w={400} c={MUTE}>interfaces</T>
+          <T x={210} y={162} s={11.5} w={400} c={MUTE}>The scope is printed on the certificate, so customers read it.</T>
+        </svg>
+      )
+    case 'newcontrols': {
+      const nc = [['5.7', 'Threat intelligence', INK], ['5.23', 'Cloud services', INK], ['5.30', 'ICT continuity', INK], ['7.4', 'Physical monitoring', GREEN], ['8.9', 'Configuration', RED], ['8.10', 'Info deletion', RED], ['8.11', 'Data masking', RED], ['8.12', 'Leak prevention', RED], ['8.16', 'Monitoring', RED], ['8.23', 'Web filtering', RED], ['8.28', 'Secure coding', RED]] as const
+      return (
+        <svg viewBox="0 0 420 176" role="img" aria-label="The 11 controls added in ISO/IEC 27001:2022, by theme">
+          {nc.map(([n, t, c], i) => {
+            const x = 6 + (i % 4) * 103, y = 8 + Math.floor(i / 4) * 46
+            return (
+              <g key={n}>
+                <rect x={x} y={y} width={97} height={40} rx={7} fill="white" stroke={c} strokeWidth={2} />
+                <T x={x + 48} y={y + 17} s={11.5} c={c}>{n}</T>
+                <T x={x + 48} y={y + 32} s={9.8} w={400}>{t}</T>
+              </g>
+            )
+          })}
+          <g>
+            <rect x={315} y={100} width={97} height={40} rx={7} fill="rgba(23,32,74,.06)" stroke={MUTE} strokeDasharray="4 3" />
+            <T x={363} y={117} s={10} w={400} c={MUTE}>no new</T>
+            <T x={363} y={131} s={10} w={400} c={MUTE}>people controls</T>
+          </g>
+          <T x={210} y={166} s={11.5} w={400} c={MUTE}>114 controls in 2013 → 93 in 2022: merged, updated, and 11 new</T>
+        </svg>
+      )
+    }
+    case 'soa': {
+      const rows = [['8.5 Secure authentication', 'Yes', 'R-01 phishing', 'Implemented', GREEN], ['8.28 Secure coding', 'Yes', 'R-04 injection bugs', 'Planned · March', AMBER], ['8.30 Outsourced dev.', 'No', 'none outsourced (checked)', '—', MUTE]] as const
+      return (
+        <svg viewBox="0 0 420 150" role="img" aria-label="Three example rows of a Statement of Applicability: control, needed or not, justification, implementation status">
+          {['Control', 'Needed?', 'Why', 'Status'].map((h, i) => <T key={h} x={[8, 150, 200, 330][i]} y={20} s={10.5} c={MUTE} a="start">{h}</T>)}
+          <line x1="6" y1="28" x2="414" y2="28" stroke={INK} strokeWidth="1.6" />
+          {rows.map(([c, need, why, st, col], i) => (
+            <g key={c}>
+              <T x={8} y={52 + i * 32} s={11} a="start">{c}</T>
+              <T x={150} y={52 + i * 32} s={11} a="start" c={need === 'Yes' ? GREEN : RED}>{need}</T>
+              <T x={200} y={52 + i * 32} s={10.5} a="start" w={400}>{why}</T>
+              <rect x={328} y={38 + i * 32} width={86} height={20} rx={10} fill="white" stroke={col} strokeWidth={1.6} />
+              <T x={371} y={52 + i * 32} s={10} c={col}>{st}</T>
+              <line x1="6" y1={64 + i * 32} x2="414" y2={64 + i * 32} stroke="#c9dcc9" strokeWidth="1" />
+            </g>
+          ))}
+          <T x={210} y={142} s={11.5} w={400} c={MUTE}>needed controls · why · implemented or not · why excluded</T>
+        </svg>
+      )
+    }
+    case 'evidence':
+      return (
+        <svg viewBox="0 0 420 160" role="img" aria-label="A policy document says what should happen; a record shows what did; the auditor compares them and the gap becomes a finding">
+          <rect x={14} y={14} width={150} height={112} rx={6} fill="white" stroke={INK} strokeWidth={1.6} />
+          <T x={89} y={36} s={12}>Document</T>
+          <T x={89} y={54} s={10} w={400} c={MUTE}>says what should happen</T>
+          {[0, 1, 2].map((i) => <line key={i} x1={30} y1={74 + i * 14} x2={148} y2={74 + i * 14} stroke="#c9dcc9" strokeWidth={6} strokeLinecap="round" />)}
+          <T x={89} y={116} s={10.5} w={400}>“review every quarter”</T>
+          <rect x={256} y={14} width={150} height={112} rx={6} fill="white" stroke={INK} strokeWidth={1.6} />
+          <T x={331} y={36} s={12}>Record</T>
+          <T x={331} y={54} s={10} w={400} c={MUTE}>proves what did</T>
+          {[['Q1', '✓', GREEN], ['Q2', '✓', GREEN], ['Q3', '✗', RED], ['Q4', '…', MUTE]].map(([q, m, c], i) => (
+            <g key={q}>
+              <T x={290} y={74 + i * 15} s={11} a="start">{q}</T>
+              <T x={330} y={74 + i * 15} s={12} c={c}>{m}</T>
+            </g>
+          ))}
+          <path d="M170 70 h80" stroke={AMBER} strokeWidth={2} strokeDasharray="4 4" />
+          <T x={210} y={62} s={10.5} c={AMBER}>auditor compares</T>
+          <circle cx={330} cy={100} r={10} fill="none" stroke={RED} strokeWidth={2} />
+          <T x={210} y={150} s={11.5} w={400} c={MUTE}>Findings come from the gap between the two.</T>
+        </svg>
+      )
+    case 'checkloop': {
+      const nodes = [['9.1', 'Measure', 80, 40], ['9.2', 'Internal audit', 340, 40], ['9.3', 'Management review', 340, 112], ['10', 'Improve', 80, 112]] as const
+      return (
+        <svg viewBox="0 0 420 160" role="img" aria-label="A loop: measure, internal audit, management review, improve, and back to measure">
+          <defs><marker id="ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill={INK} /></marker></defs>
+          <path d="M150 40 H 266" stroke={INK} strokeWidth={2} markerEnd="url(#ah3)" fill="none" />
+          <path d="M340 62 V 90" stroke={INK} strokeWidth={2} markerEnd="url(#ah3)" fill="none" />
+          <path d="M266 112 H 150" stroke={INK} strokeWidth={2} markerEnd="url(#ah3)" fill="none" />
+          <path d="M80 90 V 62" stroke={INK} strokeWidth={2} markerEnd="url(#ah3)" fill="none" />
+          {nodes.map(([n, t, x, y]) => (
+            <g key={n}>
+              <rect x={x - 70} y={y - 20} width={140} height={40} rx={20} fill="white" stroke={n === '10' ? GREEN : INK} strokeWidth={2} />
+              <T x={x} y={y - 3} s={10} c={AMBER}>{n}</T>
+              <T x={x} y={y + 12} s={11.5}>{t}</T>
+            </g>
+          ))}
+          <T x={210} y={80} s={11} w={400} c={RED}>objective, impartial auditors</T>
+          <T x={210} y={152} s={11.5} w={400} c={MUTE}>The ISMS checks itself before anyone else does.</T>
+        </svg>
+      )
+    }
+    case 'stages': {
+      const st = [['Stage 1', 'readiness'], ['Stage 2', 'implemented?'], ['Decision', 'cycle starts'], ['Year 1', 'surveillance'], ['Year 2', 'surveillance'], ['Year 3', 'recertify']] as const
+      return (
+        <svg viewBox="0 0 420 140" role="img" aria-label="Certification cycle: stage 1, stage 2, certification decision, surveillance audits in years one and two, recertification in year three">
+          <line x1="24" y1="62" x2="400" y2="62" stroke={INK} strokeWidth="2" />
+          <rect x={20} y={46} width={132} height={32} rx={16} fill="rgba(217,138,11,.1)" stroke={AMBER} strokeDasharray="4 3" />
+          {st.map(([a, b], i) => {
+            const x = 40 + i * 68
+            return (
+              <g key={a}>
+                <circle cx={x} cy={62} r={9} fill={i === 2 ? GREEN : 'white'} stroke={i === 2 ? GREEN : INK} strokeWidth={2} />
+                <T x={x} y={34} s={11}>{a}</T>
+                <T x={x} y={96} s={9.5} w={400} c={MUTE}>{b}</T>
+              </g>
+            )
+          })}
+          <T x={86} y={116} s={10} w={400} c={AMBER}>initial audit</T>
+          <T x={278} y={116} s={10} w={400} c={MUTE}>at least once each calendar year</T>
+          <T x={210} y={134} s={11.5} w={400} c={MUTE}>A certificate runs on a three-year cycle.</T>
+        </svg>
+      )
+    }
     default:
       return null
   }

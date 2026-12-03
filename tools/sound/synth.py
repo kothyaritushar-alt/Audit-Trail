@@ -313,6 +313,25 @@ def ambience_office(sec=30):
     return loopify(np.stack([l, r], axis=1))
 
 
+def ambience_clock(sec=24):
+    """Floor 3 siege room: quiet office air, a wall clock (tick-tock every second) and a slow low swell."""
+    x = t(sec + 2)
+    room_tone = lp(pink(sec + 2), 600) * 0.35
+    hvac = bp(pink(sec + 2), 110, 800) * 0.22
+    ticks = np.zeros_like(x)
+    for k in range(int(sec + 2)):
+        f = 2600 if k % 2 == 0 else 2150  # tick, tock
+        n = int(SR * 0.035)
+        click = (np.sin(2 * np.pi * f * t(0.035)) + 0.5 * np.sin(2 * np.pi * f * 1.51 * t(0.035))) * env(n, 0.0005, 0.012, 7)
+        click = hp(click + noise(0.035) * env(n, 0.0002, 0.004, 9) * 0.6, 900)
+        s0 = int(SR * k)
+        ticks[s0: s0 + n] += click[: max(0, len(ticks) - s0)] * 0.32
+    swell = np.sin(2 * np.pi * 49 * x) * (0.5 + 0.5 * np.sin(2 * np.pi * x / (sec / 2) - np.pi / 2)) * 0.06
+    l = room_tone + hvac + room(ticks, wet=0.25, size=0.06)[: len(x)] + swell
+    r = lp(pink(sec + 2), 600) * 0.35 + hvac + room(np.roll(ticks, 60), wet=0.25, size=0.06)[: len(x)] + swell
+    return loopify(np.stack([l, r], axis=1))
+
+
 save("ui-click", ui_click(), -6)
 save("ui-select", ui_select(), -8)
 save("correct", correct(), -4)
@@ -330,3 +349,4 @@ save("unlock", unlock(), -4)
 save("amb-night", ambience_night(), -14, fade=0)
 save("amb-tension", ambience_tension(), -12, fade=0)
 save("amb-office", ambience_office(), -16, fade=0)
+save("amb-clock", ambience_clock(), -7.5, fade=0)

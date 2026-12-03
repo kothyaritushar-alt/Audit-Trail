@@ -1,12 +1,13 @@
-export type SpeakerId = 'meera' | 'kabir' | 'aria' | 'you' | 'narrator'
+export type SpeakerId = 'meera' | 'kabir' | 'aria' | 'farah' | 'you' | 'narrator'
 
 export type SfxId =
   | 'ui-click' | 'ui-select' | 'correct' | 'wrong' | 'xp' | 'rank-up' | 'stamp' | 'paper'
   | 'message' | 'alarm' | 'elevator' | 'typing' | 'boss-hit' | 'unlock'
 
-export type AmbienceId = 'amb-night' | 'amb-tension' | 'amb-office'
+export type AmbienceId = 'amb-night' | 'amb-tension' | 'amb-office' | 'amb-clock'
 
 export type VisualId = 'grc' | 'cia' | 'docs' | 'controls' | 'themes' | 'risk' | 'heatmap' | 'ale' | 'appetite' | 'treat' | 'register'
+  | 'certchain' | 'clauses' | 'scope' | 'newcontrols' | 'soa' | 'evidence' | 'checkloop' | 'stages'
 
 export interface Line {
   who: SpeakerId
@@ -65,7 +66,16 @@ export interface GridQ {
   explain: string
   sources?: string[]
 }
-export type Question = SingleQ | MultiQ | OrderQ | SortQ | NumberQ | GridQ
+/** Find the flawed line in a short document (audit-style). */
+export interface SpotQ {
+  type: 'spot'
+  prompt: string
+  doc: { title: string; meta?: string; lines: string[] }
+  answer: number
+  explain: string
+  sources?: string[]
+}
+export type Question = SingleQ | MultiQ | OrderQ | SortQ | NumberQ | GridQ | SpotQ
 
 export interface SceneBeat {
   kind: 'scene'
@@ -118,7 +128,8 @@ export interface Lesson {
 
 export interface BossRound {
   claim: string
-  options: { text: string; good: boolean; reply: string; why: string }[]
+  /** evidence mode: what kind of evidence each option is (Record, Policy, Promise…) */
+  options: { text: string; good: boolean; reply: string; why: string; kind?: string }[]
 }
 export interface Boss {
   id: string
@@ -133,6 +144,16 @@ export interface Boss {
   win: Line[]
   lose: Line[]
   sources: string[]
+  /** 'debate' (default): answer a claim. 'evidence': pick the evidence that proves it. */
+  mode?: 'debate' | 'evidence'
+  meterLabel?: string
+  badge: string
+  /** shown on the Next up card */
+  pitch: string
+  enterLabel: string
+  winLog: string
+  loseLog: string
+  stamps: { win: [string, string]; lose: [string, string] }
 }
 
 export interface World {

@@ -1,15 +1,16 @@
 import type { Lesson, World } from './types'
 import { W0 } from './world0'
 import { W1 } from './world1'
+import { W2 } from './world2'
 
-export const LESSONS: Lesson[] = [...W0, ...W1]
+export const LESSONS: Lesson[] = [...W0, ...W1, ...W2]
 export const LESSON_BY_ID: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]))
 
 /** Floor index in the tower = world index (0 = Floor 1). */
 export const WORLDS: World[] = [
   { floor: 1, title: 'Day Zero', tagline: 'The morning after the breach', topics: 'What GRC is, the CIA triad, policies and controls', lessons: W0.map((l) => l.id), open: true },
   { floor: 2, title: 'The Risk Engine', tagline: 'Launch in 14 days, or not?', topics: 'Risk assessment, heat maps, ALE, FAIR, appetite, the risk register, risk responses', lessons: W1.map((l) => l.id), boss: 'b1-launch', open: true },
-  { floor: 3, title: 'The Certification Siege', tagline: 'Six months to ISO certification', topics: 'ISO/IEC 27001:2022 clauses 4–10, Annex A, Statement of Applicability, certification audits', lessons: [], open: false },
+  { floor: 3, title: 'The Certification Siege', tagline: 'Six months to ISO certification', topics: 'ISO/IEC 27001:2022 clauses 4–10, Annex A, Statement of Applicability, evidence, internal audit, certification audits', lessons: W2.map((l) => l.id), boss: 'b2-stage2', open: true },
   { floor: 4, title: 'The Federal Grid', tagline: 'A US client asks for NIST', topics: 'NIST CSF 2.0, SP 800-53, the Risk Management Framework', lessons: [], open: false },
   { floor: 5, title: 'The Six-Hour Clock', tagline: '2:47 a.m., the timer starts', topics: 'Incident response, CERT-In Directions, breach notification across laws', lessons: [], open: false },
   { floor: 6, title: 'Bharat Data Vault', tagline: 'A consumer app for India', topics: 'DPDP Act 2023 and Rules 2025, RBI and SEBI cyber frameworks', lessons: [], open: false },

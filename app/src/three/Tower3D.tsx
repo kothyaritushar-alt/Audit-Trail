@@ -1,3 +1,4 @@
+import { WORLDS } from '../content/worlds'
 import { Component, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { Environment, Html, Lightformer, MeshReflectorMaterial, OrbitControls, useGLTF } from '@react-three/drei'
@@ -8,6 +9,7 @@ import * as THREE from 'three'
    and restyled here so each floor can light up as the player progresses. */
 
 export type FloorState = 'locked' | 'open' | 'done'
+const LIVE_FLOORS = WORLDS.filter((w) => w.open).length
 
 const MODEL = `${import.meta.env.BASE_URL}models/novaterra-tower.glb`
 const LOBBY_H = 1.7
@@ -183,7 +185,7 @@ function TowerModel({ floors, hover, onHover, onSelect, mode, reduceMotion, low 
     intro.current = Math.min(1.6, intro.current + dt * (reduceMotion ? 10 : 0.32))
     const wave = intro.current * FLOORS
     for (let f = 0; f < FLOORS; f++) {
-      const st = mode === 'title' ? (f < 2 ? 'done' : 'open') : floors[f] ?? 'locked'
+      const st = mode === 'title' ? (f < LIVE_FLOORS ? 'done' : 'open') : floors[f] ?? 'locked'
       const target = STRIP[st]
       const m = mats.strips[f]
       const isHover = hover === f && mode === 'hub'

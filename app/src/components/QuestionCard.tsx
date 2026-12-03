@@ -40,6 +40,7 @@ const TYPE_HINT: Record<Question['type'], string> = {
   sort: 'Pick a label for each item',
   number: 'Type a number',
   grid: 'Tap a square on the heat map',
+  spot: 'Tap the line with the problem',
 }
 
 export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: string; onResult: (right: boolean) => void }) {
@@ -62,6 +63,7 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
       case 'order': return order.length === q.items.length
       case 'number': return num.trim() !== '' && !Number.isNaN(parseNum(num))
       case 'grid': return cell !== null
+      case 'spot': return pick !== null
     }
   })()
 
@@ -83,6 +85,7 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
         break
       }
       case 'grid': ok = !!cell && cell[0] === q.answer[0] && cell[1] === q.answer[1]; break
+      case 'spot': ok = pick === q.answer; break
     }
     setChecked(true)
     setRight(ok)
@@ -219,6 +222,36 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
             )}
           </div>
           <span className="hm-axis-x">Impact →</span>
+        </div>
+      )}
+
+      {q.type === 'spot' && (
+        <div className="spot-doc" role="radiogroup" aria-label={q.doc.title}>
+          <div className="spot-head">
+            <b>{q.doc.title}</b>
+            {q.doc.meta && <span>{q.doc.meta}</span>}
+          </div>
+          <ol className="spot-lines">
+            {q.doc.lines.map((line, i) => {
+              const isPick = pick === i
+              const isAns = checked && i === q.answer
+              const cls = `spot-line${isPick ? ' is-picked' : ''}${isAns ? ' is-answer' : ''}${checked && isPick && !isAns ? ' is-wrong' : ''}`
+              return (
+                <li key={i}>
+                  <button type="button" role="radio" aria-checked={isPick} disabled={checked} className={cls}
+                    onClick={() => { setPick(i); void sound.play('paper', 0.35) }}>
+                    <span className="ln">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="tx">{line}</span>
+                    {isAns && (
+                      <svg className="pen-ring" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden>
+                        <path d="M10 22 C 20 4, 120 2, 188 12 C 200 18, 190 34, 120 37 C 60 39, 8 36, 6 24 C 5 16, 24 8, 44 7" />
+                      </svg>
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
         </div>
       )}
 
