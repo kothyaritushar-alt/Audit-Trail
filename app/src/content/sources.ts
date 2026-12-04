@@ -1,6 +1,6 @@
 import type { Source } from './types'
 
-/** Date every source below was opened and checked against the lesson text. */
+/** Default date a source was opened and checked against the lesson text (entries can override with `checked`). */
 export const CHECKED_ON = '3 December 2026'
 
 export const SOURCES: Record<string, Source> = {
@@ -280,4 +280,78 @@ export const SOURCES: Record<string, Source> = {
     url: 'https://www.dqsglobal.com/blog/new-iso-27001-2022-key-changes',
     note: 'Annex A is a list of possible controls; controls can also come from other sources.',
   },
+
+  // ---------------- Floor 4 (NIST), checked 4 December 2026
+  'nist-about': { title: 'NIST leadership: a non-regulatory agency within the US Department of Commerce', publisher: 'National Institute of Standards and Technology (NIST)', url: 'https://www.nist.gov/director/leadership', checked: '4 December 2026' },
+  'nist-csf-2': {
+    title: 'The NIST Cybersecurity Framework (CSF) 2.0 (NIST CSWP 29, PDF)',
+    publisher: 'NIST',
+    url: 'https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf',
+    checked: '4 December 2026',
+    note: 'Published 26 February 2024. Functions, Categories (Appendix A), Profiles, Tiers (Appendix B), and the online resources.',
+  },
+  'nist-csf-release': { title: 'NIST releases version 2.0 of landmark Cybersecurity Framework', publisher: 'NIST', url: 'https://www.nist.gov/news-events/news/2024/02/nist-releases-version-20-landmark-cybersecurity-framework', checked: '4 December 2026' },
+  'nist-csf-faq': { title: 'Cybersecurity Framework FAQs', publisher: 'NIST', url: 'https://www.nist.gov/cyberframework/faqs', checked: '4 December 2026' },
+  'nist-csf-profiles-qsg': { title: 'CSF 2.0 Quick-Start Guide: Creating and Using Organizational Profiles (SP 1301, PDF)', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1301.pdf', checked: '4 December 2026' },
+  'nist-csf-tiers-qsg': { title: 'CSF 2.0 Quick-Start Guide: Using the CSF Tiers (SP 1302, PDF)', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1302.pdf', checked: '4 December 2026' },
+  'nist-olir': { title: 'National Online Informative References (OLIR) Program', publisher: 'NIST', url: 'https://csrc.nist.gov/projects/olir', checked: '4 December 2026' },
+  'nist-sp800-53': {
+    title: 'SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations',
+    publisher: 'NIST Computer Security Resource Center',
+    url: 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final',
+    checked: '4 December 2026',
+    note: 'Release 5.2.0 issued 27 August 2025 (new SA-15(13), SA-24, SI-02(07)). Lists mappings to the CSF and ISO/IEC 27001:2022, and cautions that mappings give a general indication of coverage.',
+  },
+  'nist-sp800-53-pdf': { title: 'SP 800-53 Rev. 5 (PDF): control families and controls', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf', checked: '4 December 2026' },
+  'nist-800-53-release': {
+    title: 'NIST releases revision to SP 800-53 controls (Release 5.2.0)',
+    publisher: 'NIST Computer Security Resource Center',
+    url: 'https://csrc.nist.gov/news/2025/nist-releases-revision-to-sp-800-53-controls',
+    checked: '4 December 2026',
+    note: 'Focus on secure software updates and patches; no changes to the SP 800-53B baselines.',
+  },
+  'nist-sp800-53b': { title: 'SP 800-53B, Control Baselines for Information Systems and Organizations', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/pubs/sp/800/53/b/upd1/final', checked: '4 December 2026' },
+  'fips-199': { title: 'FIPS 199, Standards for Security Categorization of Federal Information and Information Systems (PDF)', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.199.pdf', checked: '4 December 2026' },
+  'fips-itl': {
+    title: 'ITL Bulletin: Minimum security requirements for federal information and information systems (FIPS 199 and FIPS 200, PDF)',
+    publisher: 'NIST',
+    url: 'https://csrc.nist.gov/files/pubs/shared/itlb/itlbul2006-03.pdf',
+    checked: '4 December 2026',
+  },
+  'fedramp-classes': { title: 'Certification Classes: FedRAMP Consolidated Rules for 2026', publisher: 'FedRAMP (US General Services Administration)', url: 'https://www.fedramp.gov/2026/agencies/use/classes/', note: 'Classes A to D describe assurance evidence and are not one-for-one replacements for Low, Moderate or High; agencies still categorize their own systems under FIPS 199 and 200.', checked: '4 December 2026' },
+  'fips-200': { title: 'FIPS 200, Minimum Security Requirements for Federal Information and Information Systems (PDF)', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.200.pdf', note: 'Section 3: the high water mark concept determines the overall impact level.', checked: '4 December 2026' },
+  'nist-ir-8374': { title: 'NIST IR 8374 Rev. 1, Ransomware Risk Management: A CSF 2.0 Community Profile', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/pubs/ir/8374/r1/final', checked: '4 December 2026' },
+  'nist-rmf-about': { title: 'About the Risk Management Framework: the seven steps', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/projects/risk-management/about-rmf', checked: '4 December 2026' },
+  'nist-sp800-37': { title: 'SP 800-37 Rev. 2, Risk Management Framework for Information Systems and Organizations', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/publications/detail/sp/800-37/rev-2/final', checked: '4 December 2026', note: 'Published December 2018.' },
+  'nist-sp800-37-pdf': { title: 'SP 800-37 Rev. 2 (PDF)', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf', checked: '4 December 2026' },
+  'nist-itl-800-37': { title: 'ITL Bulletin: The Next Generation Risk Management Framework (RMF 2.0) (PDF)', publisher: 'NIST', url: 'https://csrc.nist.gov/files/pubs/shared/itlb/itlbul2019-02.pdf', checked: '4 December 2026', note: 'Explains the new Prepare step.' },
+  'nist-rmf-project': { title: 'Risk Management Framework project news', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/projects/risk-management', checked: '4 December 2026', note: 'SP 800-18 Rev. 2 finalised on 30 June 2026.' },
+  'nist-sp800-171': { title: 'SP 800-171 Rev. 3, Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/pubs/sp/800/171/r3/final', checked: '4 December 2026' },
+
+  // ---------------- Floor 5 (incident response and CERT-In), checked 4 December 2026
+  'nist-sp800-61r3': { title: 'SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final', note: 'Published April 2025; supersedes Rev. 2 (2012).', checked: '4 December 2026' },
+  'nist-sp800-61r3-pdf': { title: 'SP 800-61 Rev. 3 (PDF)', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r3.pdf', checked: '4 December 2026' },
+  'nist-ir-project': { title: 'Incident Response project: the new incident response life cycle model', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/projects/incident-response', checked: '4 December 2026' },
+  'nist-sp800-61r2': { title: 'SP 800-61 Rev. 2, Computer Security Incident Handling Guide (2012, superseded, PDF)', publisher: 'NIST', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf', note: 'The classic four-phase life cycle and the functional impact, information impact and recoverability factors.', checked: '4 December 2026' },
+  'nist-sp800-84': { title: 'SP 800-84, Guide to Test, Training, and Exercise Programs for IT Plans and Capabilities', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/pubs/sp/800/84/final', checked: '4 December 2026' },
+  'nist-sp800-86': { title: 'SP 800-86, Guide to Integrating Forensic Techniques into Incident Response', publisher: 'NIST Computer Security Resource Center', url: 'https://csrc.nist.gov/pubs/sp/800/86/final', checked: '4 December 2026' },
+  'rfc-3227': { title: 'RFC 3227, Guidelines for Evidence Collection and Archiving', publisher: 'Internet Engineering Task Force (IETF)', url: 'https://www.rfc-editor.org/rfc/rfc3227', note: 'Order of volatility and chain of custody.', checked: '4 December 2026' },
+  'cisa-hit-ransomware': { title: 'I’ve Been Hit By Ransomware! (ransomware response checklist)', publisher: 'CISA (US Cybersecurity and Infrastructure Security Agency)', url: 'https://www.cisa.gov/stopransomware/ive-been-hit-ransomware', note: 'Isolate affected systems; power devices down only if you can’t disconnect them, because that loses evidence in memory.', checked: '4 December 2026' },
+  'cri-ransom-statement': { title: 'Counter Ransomware Initiative joint statement on ransomware payments (2 November 2023)', publisher: 'Public Safety Canada', url: 'https://www.canada.ca/en/public-safety-canada/news/2023/11/international-statement-counter-ransomware-initiative-joint-statement-on-ransomware-payments.html', note: 'Payments don’t guarantee recovery and fund further crime.', checked: '4 December 2026' },
+  'google-sre-postmortem': { title: 'Site Reliability Engineering, chapter 15: Postmortem Culture: Learning from Failure', publisher: 'Google', url: 'https://sre.google/sre-book/postmortem-culture/', note: 'Describes blameless postmortems.', checked: '4 December 2026' },
+  'cisa-ransomware-guide': { title: '#StopRansomware Guide', publisher: 'CISA (US Cybersecurity and Infrastructure Security Agency)', url: 'https://www.cisa.gov/stopransomware/ransomware-guide', checked: '4 December 2026' },
+  'certin-directions': { title: 'CERT-In Directions under section 70B(6) of the IT Act, 2000, dated 28 April 2022 (PDF)', publisher: 'Indian Computer Emergency Response Team (CERT-In)', url: 'https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf', checked: '4 December 2026' },
+  'certin-faq': { title: 'FAQs on the Cyber Security Directions of 28 April 2022 (PDF)', publisher: 'CERT-In', url: 'https://www.cert-in.org.in/PDF/FAQs_on_CyberSecurityDirections_May2022.pdf', checked: '4 December 2026' },
+  'linklaters-certin': { title: 'India: new and onerous cyber security framework and breach reporting obligations', publisher: 'Linklaters', url: 'https://linklaters.com/insights/blogs/digilinks/2022/may/india-new-and-onerous-cyber-security-framework-and-breach-reporting-obligations', note: 'Effective 60 days after 28 April 2022.', checked: '4 December 2026' },
+  'pib-certin-extension': { title: 'Extension of timelines for enforcement of CERT-In Cyber Security Directions (28 June 2022)', publisher: 'Press Information Bureau, Government of India', url: 'https://pib.gov.in/PressReleasePage.aspx?PRID=1837487', note: 'MSMEs, and data centre, VPS, cloud and VPN providers’ customer-validation duties, extended to 25 September 2022.', checked: '4 December 2026' },
+  'certin-ai-blueprint': { title: 'Blueprint for Reducing Exposure and Defending against AI-Assisted Vulnerabilities Exploitation in Digital Infrastructure, v1.0 (25 May 2026)', publisher: 'CERT-In (copy hosted by the Government of NCT of Delhi IT Department)', url: 'https://it.delhi.gov.in/sites/default/files/IT/generic_multiple_files/blueprint_defendingai_assisted_exploitataion.pdf', checked: '4 December 2026' },
+  'certin-ai-2026': { title: 'CERT-In’s AI Cybersecurity Blueprint (2026)', publisher: 'Khaitan & Co. via Legal 500', url: 'https://www.legal500.com/intelligence/india/technology/cert-ins-ai-cybersecurity-blueprint', note: 'The May 2026 blueprint reiterates six-hour reporting under the 2022 Directions.', checked: '4 December 2026' },
+  'dpdp-rule7-mondaq': { title: 'A closer look at the DPDP Rules, 2025', publisher: 'Mondaq', url: 'https://www.mondaq.com/india/data-protection/1706890/a-closer-look-at-the-dpdp-rules-2025', note: 'Rule 7: intimation without delay, then a detailed report to the Board within 72 hours; operational rules apply 18 months after notification.', checked: '4 December 2026' },
+  'dpdp-rules-pib': { title: 'DPDP Rules, 2025 notified (backgrounder, 17 November 2025)', publisher: 'Press Information Bureau, Government of India', url: 'https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/nov/doc20251117695301.pdf', note: 'Rules notified as G.S.R. 846(E); an 18-month phased compliance period, so Rule 7 commences in May 2027.', checked: '4 December 2026' },
+  'dpdp-rule7-status': { title: 'Rule 7, DPDP Rules 2025: intimation of personal data breach (status)', publisher: 'dpdprules.org (unofficial tracker)', url: 'https://dpdprules.org/rules/7', note: 'Not yet in force. A January 2026 proposal to shorten the 18 months to 12 had not been notified at last check.', checked: '4 December 2026' },
+  'gdpr': { title: 'Regulation (EU) 2016/679 (GDPR), Articles 33 and 34', publisher: 'EUR-Lex, Publications Office of the European Union', url: 'https://eur-lex.europa.eu/eli/reg/2016/679/oj', checked: '4 December 2026' },
+  'sec-cyber-rule': { title: 'SEC adopts rules on cybersecurity risk management, strategy, governance, and incident disclosure', publisher: 'US Securities and Exchange Commission', url: 'https://www.sec.gov/newsroom/press-releases/2023-139', checked: '4 December 2026' },
+  'sec-cyber-factsheet': { title: 'Fact sheet: public company cybersecurity disclosures, final rules', publisher: 'US Securities and Exchange Commission', url: 'https://www.sec.gov/files/33-11216-fact-sheet.pdf', note: 'Form 8-K Item 1.05 within four business days of determining materiality, which must be made without unreasonable delay.', checked: '4 December 2026' },
+  'hipaa-164-404': { title: '45 CFR 164.404, notification to individuals', publisher: 'Legal Information Institute, Cornell Law School', url: 'https://www.law.cornell.edu/cfr/text/45/164.404', note: 'Without unreasonable delay and no later than 60 calendar days after discovery of a breach.', checked: '4 December 2026' },
+  'hhs-breach': { title: 'HIPAA Breach Notification Rule', publisher: 'US Department of Health and Human Services', url: 'https://www.hhs.gov/hipaa/for-professionals/breach-notification/index.html', checked: '4 December 2026' },
 }

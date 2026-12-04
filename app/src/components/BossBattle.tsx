@@ -11,6 +11,14 @@ import { Tick } from './QuestionCard'
 
 type Phase = 'intro' | 'round' | 'result'
 
+const fmtLeft = (m: number) => (m < 0 ? `−${Math.floor(-m / 60)}:${String(-m % 60).padStart(2, '0')}` : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`)
+function clockNow(start: string, used: number) {
+  const [h, mm] = start.split(':').map(Number)
+  const t = (h * 60 + mm + used) % (24 * 60)
+  const hh = Math.floor(t / 60), ap = hh >= 12 ? 'p.m.' : 'a.m.'
+  return `${((hh + 11) % 12) + 1}:${String(t % 60).padStart(2, '0')} ${ap}`
+}
+
 export default function BossBattle({ id }: { id: string }) {
   const boss = BOSSES[id]
   const { playerName, go, winBoss, addTrust, log } = useGame()
@@ -21,6 +29,7 @@ export default function BossBattle({ id }: { id: string }) {
   const [picked, setPicked] = useState<number | null>(null)
   const [history, setHistory] = useState<boolean[]>([])
   const [stamp, setStamp] = useState<null | 'win' | 'lose'>(null)
+  const [used, setUsed] = useState(0)
 
   useEffect(() => {
     void sound.ambience('amb-tension')
@@ -31,7 +40,9 @@ export default function BossBattle({ id }: { id: string }) {
   const opp = CHARACTERS[boss.opponent]
   const r = boss.rounds[round]
   const world = WORLDS[boss.world]
-  const won = meter >= boss.goal
+  const clock = boss.mode === 'clock' ? boss.clock : undefined
+  const late = !!clock && used > clock.minutes
+  const won = meter >= boss.goal && !late
   const ev = boss.mode === 'evidence'
   const meterLabel = boss.meterLabel ?? 'Board confidence'
 
@@ -41,6 +52,7 @@ export default function BossBattle({ id }: { id: string }) {
     const o = r.options[i]
     setHistory([...history, o.good])
     setMeter((m) => Math.max(0, Math.min(100, m + (o.good ? 15 : -8))))
+    if (clock) setUsed((u) => u + (o.cost ?? 30))
     void sound.play(o.good ? 'boss-hit' : 'wrong')
   }
 
@@ -67,7 +79,7 @@ export default function BossBattle({ id }: { id: string }) {
   }
 
   function retry() {
-    setPhase('intro'); setIntroLine(0); setRound(0); setMeter(boss.start); setPicked(null); setHistory([])
+    setPhase('intro'); setIntroLine(0); setRound(0); setMeter(boss.start); setPicked(null); setHistory([]); setUsed(0)
   }
 
   const opt = picked !== null ? r.options[picked] : null
@@ -89,6 +101,12 @@ export default function BossBattle({ id }: { id: string }) {
       <div className="overlay-body">
         <div className="col" style={{ maxWidth: '58rem' }}>
           <p className="setting">{boss.setting}</p>
+          {clock && (
+            <div className={`doom-clock${late ? ' is-late' : clock.minutes - used <= 60 ? ' is-low' : ''}`} role="timer" aria-label={`${fmtLeft(clock.minutes - used)} left ${clock.label}`}>
+              <span className="doom-time">{fmtLeft(clock.minutes - used)}</span>
+              <span className="doom-label">{late ? 'Deadline missed' : `left ${clock.label}`}<br /><small>clock started {clock.startAt} · now {clockNow(clock.startAt, used)}</small></span>
+            </div>
+          )}
           <div className="meter" aria-label={`${meterLabel} ${meter} of 100, goal ${boss.goal}`}>
             <div className="meter-label"><b>{meterLabel}</b><span>{meter} / 100 · you need {boss.goal}</span></div>
             <div className="meter-track">
@@ -148,7 +166,7 @@ export default function BossBattle({ id }: { id: string }) {
                       <div>
                         <p><b>{opp.name}:</b> “{opt.reply}”</p>
                         <p className="note-red" style={{ color: opt.good ? 'var(--green-glow)' : '#ff8a80' }}>Meera’s note: {opt.why}</p>
-                        <span className={`delta ${opt.good ? 'up' : 'down'}`}>{meterLabel} {opt.good ? '+15' : '−8'}</span>
+                        <span className={`delta ${opt.good ? 'up' : 'down'}`}>{meterLabel} {opt.good ? '+15' : '−8'}</span>{clock && <span className="delta down">{`−${opt.cost ?? 30} min`}</span>}
                       </div>
                     </div>
                   </div>

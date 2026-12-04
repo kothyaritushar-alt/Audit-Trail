@@ -310,4 +310,158 @@ export const BOSSES: Record<string, Boss> = {
     ],
     sources: ['iso-17021-1', 'iso-27001-toc', 'hightable-10-2', 'schellman-27001'],
   },
+
+  'b3-ato': {
+    id: 'b3-ato',
+    world: 3,
+    title: 'The Authorization Decision',
+    opponent: 'ruth',
+    setting: 'Floor 4 · authorization call with Washington, D.C.',
+    meterLabel: 'Authorizing official’s confidence',
+    badge: 'Grid Runner',
+    pitch: 'The authorizing official decides whether the grants pilot goes live. Give her the risk picture straight.',
+    enterLabel: 'Join the authorization call',
+    winLog: 'The authorizing official granted the grants pilot an authorization to operate, with POA&M conditions.',
+    loseLog: 'The authorizing official denied authorization. Fixing the gaps before resubmitting.',
+    stamps: { win: ['ATO granted', 'with conditions'], lose: ['Denied', 'fix and resubmit'] },
+    intro: [
+      { who: 'ruth', text: 'I’ve read the package. I have five questions. Answer them straight and we’ll see.' },
+      { who: 'meera', text: 'Honest beats impressive with her, {name}. Get her confidence to 70.' },
+    ],
+    start: 45,
+    goal: 70,
+    rounds: [
+      {
+        claim: 'Your assessment report lists 14 open weaknesses. Why should I authorize anything?',
+        options: [
+          { text: 'They’re minor. You can ignore them.', good: false, reply: 'You don’t get to decide what I ignore.', why: 'The authorizing official needs the full risk picture to decide. Downplaying findings undermines the decision.' },
+          { text: 'Every one is in the POA&M with an owner, a fix date and interim measures. The only high-risk finding was fixed and retested.', good: true, reply: 'Tracked, owned, dated, and the worst one is closed. That I can work with.', why: 'Open weaknesses go into the plan of action and milestones so the authorizing official can weigh and track them.' },
+          { text: 'We could leave them out of the package to keep it clean.', good: false, reply: 'Then the package is false. Absolutely not.', why: 'The authorization package must reflect the assessment honestly. Hiding findings removes the basis for a risk decision.' },
+        ],
+      },
+      {
+        claim: 'You rated integrity High. How do you stop someone changing payout bank accounts?',
+        options: [
+          { text: 'Two-person approval for every bank-detail change, multi-factor authentication on admin accounts, and alerts on changes. The assessor tested all three.', good: true, reply: 'Layered, and tested by the assessor. Good.', why: 'For a High-integrity system, the controls that protect the critical data need to be implemented and assessed, not just described.' },
+          { text: 'We trust our staff.', good: false, reply: 'Trust isn’t a control.', why: 'The breach on Floor 1 started with one phished account. Controls have to assume accounts can be compromised.' },
+          { text: 'We review payouts once a month.', good: false, reply: 'By then the money’s gone.', why: 'A monthly review is detective and slow. High integrity needs preventive controls on the change itself.' },
+        ],
+      },
+      {
+        claim: 'Your platform runs on a cloud provider. Who secures what?',
+        options: [
+          { text: 'The cloud provider handles all of it.', good: false, reply: 'Then who manages your accounts and your code?', why: 'Cloud security is shared. The provider secures its part; the customer still owns accounts, configuration, data and application controls.' },
+          { text: 'Cloud is out of scope, so it’s not our problem.', good: false, reply: 'It may sit outside your boundary, but your system depends on it. Its risk is part of my decision.', why: 'A cloud provider is usually an external or enabling system outside your authorization boundary. You still inherit its controls, record them in your security plan, and the authorizing official weighs that risk.' },
+          { text: 'It’s shared. We inherit the provider’s documented, assessed controls, and our security plan marks every control as common (inherited), hybrid or system-specific.', good: true, reply: 'Clear lines of responsibility. That’s what I need.', why: 'Systems can inherit controls from a provider. The system security plan shows which controls are common (inherited), hybrid or system-specific.' },
+        ],
+      },
+      {
+        claim: 'If I sign, who accepts the remaining risk?',
+        options: [
+          { text: 'The assessor, because they tested it.', good: false, reply: 'The assessor reports. They don’t decide.', why: 'Assessors provide findings. The risk decision belongs to the authorizing official.' },
+          { text: 'Nobody. It’s zero risk now.', good: false, reply: 'There’s no such thing.', why: 'Every system carries residual risk. Authorization means accepting it knowingly.' },
+          { text: 'You do, as the authorizing official. Our job is to give you an accurate picture so your decision is informed.', good: true, reply: 'Correct. And appreciated.', why: 'The authorizing official is the senior official accountable for accepting the remaining risk of operating the system.' },
+        ],
+      },
+      {
+        claim: 'Last question. What happens after I sign?',
+        options: [
+          { text: 'Continuous monitoring: we track controls, changes and POA&M progress, report on the agreed schedule, and tell you about significant changes.', good: true, reply: 'Then you understand that authorization isn’t the finish line.', why: 'The RMF Monitor step keeps the authorizing official informed so the authorization stays valid as things change.' },
+          { text: 'Nothing. We’re authorized until the next audit.', good: false, reply: 'Then I’d be authorizing a system I can’t see.', why: 'Authorization depends on ongoing monitoring, not a one-off check.' },
+          { text: 'We stop documenting changes.', good: false, reply: 'That’s how authorizations get pulled.', why: 'Significant changes must be tracked and assessed; they can affect the authorization decision.' },
+        ],
+      },
+    ],
+    win: [
+      { who: 'ruth', text: 'I’m granting an authorization to operate. The POA&M items are conditions, and I’ll be watching the monthly reports.' },
+      { who: 'meera', text: 'The Grid is ours, {name}. Next floor: when things go wrong, fast.' },
+    ],
+    lose: [
+      { who: 'ruth', text: 'Not today. Bring me a package I can trust and we’ll talk again.' },
+      { who: 'meera', text: 'She told us exactly what’s missing. Let’s fix it and resubmit.' },
+    ],
+    sources: ['nist-sp800-37-pdf', 'nist-rmf-about'],
+  },
+
+  'b4-clock': {
+    id: 'b4-clock',
+    world: 4,
+    title: 'The Six-Hour Clock',
+    opponent: 'aria',
+    setting: 'Floor 5 war room · Saturday night, replayed live',
+    mode: 'clock',
+    clock: { minutes: 360, label: 'until the CERT-In report is due', startAt: '1:20' },
+    meterLabel: 'Response quality',
+    badge: 'Clock Beater',
+    pitch: 'Relive the night. Every decision costs time, and CERT-In’s report is due six hours after you noticed.',
+    enterLabel: 'Start the clock',
+    winLog: 'Ran the ransomware response: CERT-In report filed inside six hours, evidence intact, partners told.',
+    loseLog: 'The incident response replay went wrong. Reviewing the playbook before trying again.',
+    stamps: { win: ['Reported', 'inside six hours'], lose: ['Missed', 'try again'] },
+    intro: [
+      { who: 'aria', text: 'Replaying Saturday, 1:20 a.m. Every choice costs minutes. Choose well and you finish with time to spare.', glitch: true },
+      { who: 'meera', text: 'Two things count, {name}: the quality of each call, and beating the clock. Cheap shortcuts save minutes and cost you everywhere else.' },
+    ],
+    start: 45,
+    goal: 70,
+    rounds: [
+      {
+        claim: 'A ransom note on the reconciliation server, and 40 GB of merchant data gone at 1:04. What now?',
+        options: [
+          { text: 'Wait until morning to be sure it’s real.', good: false, cost: 240, reply: 'Four hours gone. The clock didn’t wait.', why: 'The six hours start when you notice the incident. Waiting for certainty burns the deadline.' },
+          { text: 'Declare a high-severity incident, name an incident commander and open the war room.', good: true, cost: 15, reply: 'War room open. Roles assigned in fifteen minutes.', why: 'Declaring the incident and naming one commander turns panic into a coordinated response.' },
+          { text: 'Reboot the server to clear the note.', good: false, cost: 30, reply: 'The note is back, and the memory evidence is gone.', why: 'Rebooting destroys volatile evidence and doesn’t remove ransomware.' },
+        ],
+      },
+      {
+        claim: 'The attackers are still connected through a vendor’s remote-access account.',
+        options: [
+          { text: 'Cut the attacker’s live session through the vendor account, block their addresses, and disconnect the server while keeping it powered on.', good: true, cost: 40, reply: 'Connection cut. Evidence intact.', why: 'Containment stops the spread while preserving the machine for forensics.' },
+          { text: 'Wipe and rebuild the server right now.', good: false, cost: 90, reply: 'Clean server, but the way in is still open and the evidence is gone.', why: 'Rebuilding before closing the entry point invites re-infection and destroys evidence.' },
+          { text: 'Shut down every system in the company.', good: false, cost: 120, reply: 'Every merchant’s payouts stopped, to fix one server.', why: 'Containment should be proportionate. Isolating the affected systems was enough.' },
+        ],
+      },
+      {
+        claim: 'What about evidence?',
+        options: [
+          { text: 'Skip it. We already know it’s ransomware.', good: false, cost: 0, reply: 'No evidence, no root cause, no proof for CERT-In or the insurer.', why: 'Evidence shows how they got in, what they took and whether they’re still inside.' },
+          { text: 'Copy whatever looks useful and sort it out later.', good: false, cost: 25, reply: 'Unhashed copies, no record of who took what. A lawyer will tear that apart.', why: 'Evidence needs hashes and a chain of custody, or its integrity can be challenged.' },
+          { text: 'Capture memory first, copy the logs, hash everything and start a chain-of-custody record.', good: true, cost: 45, reply: 'Volatile data saved, fingerprints recorded, custody signed.', why: 'Order of volatility, hashing and chain of custody keep evidence trustworthy.' },
+        ],
+      },
+      {
+        claim: 'Quick clock check. What about CERT-In?',
+        options: [
+          { text: 'File the report now with what we know, and send updates as we learn more.', good: true, cost: 30, reply: 'Report filed. Acknowledgement received.', why: 'CERT-In expects reports within six hours of noticing; details can follow as the investigation goes on.' },
+          { text: 'Wait until the investigation is complete.', good: false, cost: 300, reply: 'The investigation took days. The deadline didn’t.', why: 'Waiting for a full picture misses the six-hour requirement.' },
+          { text: 'Only report if the media finds out.', good: false, cost: 0, reply: 'That’s not how a legal duty works.', why: 'Reporting listed incidents to CERT-In is mandatory, not reputational damage control.' },
+        ],
+      },
+      {
+        claim: 'Indus Ledger and Harborline will open their inboxes in a few hours.',
+        options: [
+          { text: 'Tell them as our contracts require, prepare an honest merchant notice, and use one spokesperson.', good: true, cost: 45, reply: 'Partners informed before they heard it elsewhere. Trust dented, not broken.', why: 'Contracts carry their own notice clocks, and honest, consistent communication protects trust.' },
+          { text: 'Post on social media that nothing happened.', good: false, cost: 10, reply: 'Screenshots of the ransom note are already online.', why: 'Never deny or guess publicly during an investigation.' },
+          { text: 'Tell nobody until Monday.', good: false, cost: 0, reply: 'Indus Ledger finds out from a journalist. The contract is now in question.', why: 'Silence breaks contractual duties and destroys trust when the news comes out anyway.' },
+        ],
+      },
+      {
+        claim: 'Kabir, again: “Pay the ransom. It’s faster.”',
+        options: [
+          { text: 'Pay it quietly from a personal account.', good: false, cost: 30, reply: 'The data was already copied. Paying didn’t un-steal it.', why: 'Paying doesn’t guarantee recovery, funds criminals, and secret payments create legal risk.' },
+          { text: 'Restore from clean, tested backups. Leadership decides on the ransom with legal advice and law enforcement; CISA and the FBI advise against paying.', good: true, cost: 60, reply: 'Reconciliation back from Friday’s clean backup. No payment needed.', why: 'Tested backups are the best answer to ransomware, and payment decisions belong to leadership with legal input.' },
+          { text: 'Negotiate yourself on the attackers’ chat site.', good: false, cost: 90, reply: 'Two hours of haggling, and they raised the price.', why: 'Negotiation, if any, needs legal and law-enforcement guidance and specialists.' },
+        ],
+      },
+    ],
+    win: [
+      { who: 'aria', text: 'Replay complete. CERT-In report filed inside six hours, evidence intact, partners told, service restored.', glitch: true },
+      { who: 'meera', text: 'That’s what preparation buys you, {name}: a bad night instead of a disaster.' },
+    ],
+    lose: [
+      { who: 'aria', text: 'Replay failed. Either the clock ran out, or the shortcuts cost too much.', glitch: true },
+      { who: 'meera', text: 'Look at which calls ate the time. Then run it again.' },
+    ],
+    sources: ['certin-directions', 'certin-faq', 'nist-sp800-61r2', 'rfc-3227', 'cisa-ransomware-guide'],
+  },
 }

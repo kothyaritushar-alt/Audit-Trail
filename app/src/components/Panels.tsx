@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { TERMS } from '../content/glossary'
-import { CHECKED_ON, SOURCES } from '../content/sources'
+import { SOURCES } from '../content/sources'
 import { LESSONS, WORLDS } from '../content/worlds'
 import type { QuestionBeat } from '../content/types'
 import { RANKS, SAMPLE_REGISTER, rankFor, useGame, type RiskRow, type SoaRow } from '../state/store'
@@ -47,7 +47,7 @@ export function Codex() {
   const list = TERMS.filter((t) => !q || (t.term + ' ' + t.plain).toLowerCase().includes(q.toLowerCase()))
   return (
     <Drawer title="Codex" onClose={() => open(null)}>
-      <p className="drawer-intro">Every term you’ve learned, in plain words, with the official wording where one exists. {codex.length} of {TERMS.length} unlocked. Sources checked {CHECKED_ON}.</p>
+      <p className="drawer-intro">Every term you’ve learned, in plain words, with the official wording where one exists. {codex.length} of {TERMS.length} unlocked. Each source shows the date it was last checked.</p>
       <input className="search" type="search" placeholder="Search terms" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the Codex" />
       {list.map((t) => {
         const unlocked = have.has(t.id)
@@ -351,6 +351,10 @@ export function Career() {
     { name: 'Risk Whisperer', got: !!bossWins['b1-launch'], how: 'Win the Launch Committee' },
     { name: 'Floor 3 Cleared', got: WORLDS[2].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 3' },
     { name: 'Audit Ready', got: !!bossWins['b2-stage2'], how: 'Pass the Stage 2 audit' },
+    { name: 'Floor 4 Cleared', got: WORLDS[3].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 4' },
+    { name: 'Grid Runner', got: !!bossWins['b3-ato'], how: 'Win the authorization to operate' },
+    { name: 'Floor 5 Cleared', got: WORLDS[4].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 5' },
+    { name: 'Clock Beater', got: !!bossWins['b4-clock'], how: 'Beat the six-hour clock' },
     { name: 'Lexicon', got: codex.length >= 20, how: 'Unlock 20 Codex terms' },
     { name: 'Trusted Voice', got: trust >= 70, how: 'Reach 70 company trust' },
   ]

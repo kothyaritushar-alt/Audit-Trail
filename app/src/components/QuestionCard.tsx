@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Question } from '../content/types'
 import { sound } from '../audio/sound'
+import { PairsGame, WheelGame } from './Games'
 import { heatColor } from './ConceptVisual'
 import Sources from './Sources'
 
@@ -41,6 +42,9 @@ const TYPE_HINT: Record<Question['type'], string> = {
   number: 'Type a number',
   grid: 'Tap a square on the heat map',
   spot: 'Tap the line with the problem',
+  wheel: 'Tap the right part of the wheel',
+  pairs: 'Flip two cards to find a pair',
+  rows: 'Pick one option on every row',
 }
 
 export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: string; onResult: (right: boolean) => void }) {
@@ -52,6 +56,8 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
   const [order, setOrder] = useState<number[]>([])
   const [num, setNum] = useState('')
   const [cell, setCell] = useState<[number, number] | null>(null)
+  const [game, setGame] = useState<{ ok: boolean; note: string } | null>(null)
+  const [rows, setRows] = useState<Record<number, number>>({})
 
   const orderPool = useMemo(() => (q.type === 'order' ? shuffle(q.items.map((_, i) => i), qid) : []), [q, qid])
 
@@ -64,6 +70,8 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
       case 'number': return num.trim() !== '' && !Number.isNaN(parseNum(num))
       case 'grid': return cell !== null
       case 'spot': return pick !== null
+      case 'wheel': case 'pairs': return game !== null
+      case 'rows': return Object.keys(rows).length === q.rows.length
     }
   })()
 
@@ -71,7 +79,7 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
     return Number(s.replace(/[₹,\s]/g, ''))
   }
 
-  function check() {
+  function check(gameOk?: boolean) {
     let ok = false
     switch (q.type) {
       case 'single': ok = pick === q.answer; break
@@ -86,6 +94,8 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
       }
       case 'grid': ok = !!cell && cell[0] === q.answer[0] && cell[1] === q.answer[1]; break
       case 'spot': ok = pick === q.answer; break
+      case 'wheel': case 'pairs': ok = gameOk ?? game?.ok ?? false; break
+      case 'rows': ok = q.rows.every((r, i) => rows[i] === r.answer); break
     }
     setChecked(true)
     setRight(ok)
@@ -255,9 +265,35 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
         </div>
       )}
 
-      {!checked && (
+      {q.type === 'wheel' && (
+        <WheelGame q={q} done={checked} onDone={(ok, m) => { setGame({ ok, note: m === 0 ? 'Perfect wheel: no slips.' : `${m} ${m === 1 ? 'slip' : 'slips'}.` }); check(ok) }} />
+      )}
+      {q.type === 'pairs' && (
+        <PairsGame q={q} qid={qid} done={checked} onDone={(m) => { setGame({ ok: true, note: `All pairs found in ${m} moves${m <= q.pairs.length + 2 ? '. Sharp memory!' : '.'}` }); check(true) }} />
+      )}
+      {q.type === 'rows' && (
+        <div className="rows-q" role="group" aria-label={q.prompt}>
+          {q.rows.map((r, ri) => (
+            <div key={ri} className="rows-line">
+              <div className="rows-label"><b>{r.label}</b>{r.detail && <span>{r.detail}</span>}</div>
+              <div className="seg" role="radiogroup" aria-label={r.label}>
+                {q.options.map((o, oi) => {
+                  const isPick = rows[ri] === oi
+                  const cls = !checked ? (isPick ? ' is-picked' : '') : oi === r.answer ? ' is-right' : isPick ? ' is-wrong' : ''
+                  return (
+                    <button key={oi} type="button" role="radio" aria-checked={isPick} disabled={checked} className={`seg-btn${cls}`}
+                      onClick={() => { setRows({ ...rows, [ri]: oi }); void sound.play('ui-select', 0.4) }}>{o}</button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {game && checked && <p className="game-note">{game.note}</p>}
+      {!checked && q.type !== 'wheel' && q.type !== 'pairs' && (
         <div style={{ marginTop: '1.2rem' }}>
-          <button type="button" className="btn btn-primary" disabled={!ready} onClick={check}>Check answer</button>
+          <button type="button" className="btn btn-primary" disabled={!ready} onClick={() => check()}>Check answer</button>
         </div>
       )}
 

@@ -1,4 +1,4 @@
-"""Hologram comm-link busts for AUDIT TRAIL characters (Meera, Kabir, ARIA, Farah).
+"""Hologram comm-link busts for AUDIT TRAIL characters (Meera, Kabir, ARIA, Farah, Ruth).
 
 Low-poly metaball sculptures with a fresnel hologram shader and wireframe overlay,
 rendered with Cycles on a transparent background.
@@ -313,7 +313,30 @@ def build_farah(scene):
     camera_and_lights(target=(0, 0, 0.8), dist=1.75, hexrim=col)
 
 
-BUILDERS = {"meera": build_meera, "kabir": build_kabir, "aria": build_aria, "farah": build_farah}
+def build_ruth(scene):
+    col = "#ff8a65"
+    r = math.radians
+    curls = [("S", (0, 0.01, 1.03), (0.13, 0.14, 0.12), None)]
+    import random
+    rnd = random.Random(7)
+    for k in range(16):  # short curly crop
+        a = rnd.uniform(0, 2 * math.pi)
+        curls.append(("S", (0.12 * math.cos(a), 0.01 + 0.11 * math.sin(a), 1.02 + rnd.uniform(-0.03, 0.06)), (0.045, 0.045, 0.045), None))
+    scarf = [("S", (0, -0.03, 0.7), (0.09, 0.07, 0.05), None), ("S", (0.04, -0.1, 0.6), (0.035, 0.03, 0.09), (0, r(10), 0))]
+    ob = sculpt("Ruth", human_base(curls + scarf, 0.29, 0.084))
+    m = holo_material("Ruth_holo", col)
+    ob.data.materials.append(m)
+    add_wire(ob, wire_material("Ruth_wire", col, 1.4))
+    # a lapel pin and a pen in the jacket pocket
+    pm = wire_material("Ruth_pin", col, 9.0)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.012, location=(-0.11, -0.15, 0.55))
+    bpy.context.active_object.data.materials.append(pm)
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.004, depth=0.09, location=(0.12, -0.155, 0.47), rotation=(r(-6), 0, 0))
+    bpy.context.active_object.data.materials.append(pm)
+    camera_and_lights(target=(0, 0, 0.8), dist=1.75, hexrim=col)
+
+
+BUILDERS = {"meera": build_meera, "kabir": build_kabir, "aria": build_aria, "farah": build_farah, "ruth": build_ruth}
 for name, fn in BUILDERS.items():
     if ONLY and name not in ONLY:
         continue

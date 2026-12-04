@@ -25,21 +25,23 @@ Most GRC courses are slides and acronyms. Audit Trail teaches the same material 
 | **Floor 1, Day Zero** | What GRC is, the CIA triad, policies, standards, procedures and guidelines, preventive, detective and corrective controls, ISO 27001 Annex A themes |
 | **Floor 2, The Risk Engine** | Risk and its building blocks, heat maps, inherent and residual risk, SLE, ARO and ALE, FAIR, risk appetite and tolerance, the risk register, risk responses, and the **Launch Committee** boss battle |
 | **Floor 3, The Certification Siege** | ISO/IEC 27001:2022 from first principles to certification: what a certificate proves and who may issue one (certification and accreditation, NABCB, Global ACI), clauses 4 to 10, scope and the 2024 climate amendment, Annex A and the 11 new controls, the Statement of Applicability, documents versus records, internal audit, management review, corrections versus corrective actions, Stage 1 and Stage 2 audits, major and minor nonconformities and the three-year cycle, and the **Stage 2 Audit** boss |
-| **Floors 4 to 13** | NIST CSF 2.0 and SP 800-53, CERT-In, DPDP Act and Rules, GDPR, HIPAA, PCI DSS, SOC 2 and third-party risk, audit, AI governance (NIST AI RMF, ISO/IEC 42001, EU AI Act) and board reporting. See the [roadmap](docs/ROADMAP.md). |
+| **Floor 4, The Federal Grid** | NIST CSF 2.0 (the six functions with Govern at the centre, the Core of 22 categories and 106 subcategories, profiles and tiers), SP 800-53 Rev. 5 (Release 5.2.0) control families and enhancements, SP 800-53B baselines, FIPS 199 categorization and the high-water mark, the seven steps of the Risk Management Framework, FedRAMP’s 2026 certification classes, crosswalks between frameworks, and the **Authorization to Operate** boss |
+| **Floor 5, The Six-Hour Clock** | Events versus incidents and triage, incident response planning (SP 800-61 Rev. 3 and the classic lifecycle), containment, eradication and recovery, why paying a ransom is no fix, chain of custody and the order of volatility, CERT-In’s six-hour reporting and its other Directions, breach clocks across laws (CERT-In, DPDP Rule 7, GDPR, SEC, HIPAA), lessons learned, and the **Six-Hour Clock** boss |
+| **Floors 6 to 13** | DPDP Act and Rules, GDPR, HIPAA, PCI DSS, SOC 2 and third-party risk, audit, AI governance (NIST AI RMF, ISO/IEC 42001, EU AI Act) and board reporting. See the [roadmap](docs/ROADMAP.md). |
 
 ## How it plays
 
 - **Built for beginners.** One idea per screen, one big button that always says what happens next, plain words first and the official term second. Meera, your mentor, explains the game as you go.
-- **Story scenes** with a cast of hologram characters: Meera (Head of GRC), Kabir (a COO who wants to cut corners), ARIA (the company AI, which gets its own floor later) and Farah (the lead auditor from the certification body).
-- **Seven question types:** single choice, multiple choice, sorting, ordering, number problems (in rupees), a clickable risk heat map, and spot-the-flaw documents where you read a real-looking record and tap the line an auditor would challenge. Every answer comes with an explanation and its source.
+- **Story scenes** with a cast of hologram characters: Meera (Head of GRC), Kabir (a COO who wants to cut corners), ARIA (the company AI, which gets its own floor later), Farah (the lead auditor from the certification body) and Ruth (the authorizing official who decides whether a system may go live).
+- **Eleven question types:** single choice, multiple choice, sorting, ordering, number problems (in rupees), a clickable risk heat map, spot-the-flaw documents where you tap the line an auditor would challenge, the CSF wheel (drop each activity onto the right function), memory-match pairs, and rating tables where you set each row (for example Low, Moderate or High). Every answer comes with an explanation and its source.
 - **Decisions with consequences.** Your choices change company trust and are written to your **audit trail**, a timestamped log, because in GRC, what isn’t recorded didn’t happen.
-- **Boss battles.** Win over the launch committee by answering with risk, not fear. Then face the Stage 2 audit with an evidence locker: for each request, pick the evidence that actually proves it.
+- **Boss battles.** Win over the launch committee by answering with risk, not fear. Then face the Stage 2 audit with an evidence locker: for each request, pick the evidence that actually proves it. Win an authorization to operate from Ruth, and replay a ransomware night against a live six-hour clock where every decision costs minutes.
 - **Codex:** every term you learn, in plain words with the official wording and source.
 - **Memory Vault:** questions you miss come back on a spaced-repetition schedule (Leitner system).
 - **Portfolio Forge:** build your own risk register and a Statement of Applicability covering all 93 ISO/IEC 27001:2022 Annex A controls, and export them as Markdown for your GitHub, or CSV for Excel and Google Sheets.
 - **Ranks and badges:** Intern → GRC Analyst → Senior Analyst → Lead Auditor → GRC Manager → CISO.
 - **Novaterra Tower in 3D:** modelled in Blender, rendered live in the browser with rain, reflections and floors that light up as you clear them.
-- **Original sound design:** rain on glass, building hum, stamps, chimes, a boardroom tension loop and the ticking countdown clock of the certification siege.
+- **Original sound design:** rain on glass, building hum, stamps, chimes, a boardroom tension loop, and a ticking countdown clock for the certification siege and the incident war room.
 - **Accessible:** keyboard friendly, reduced-motion option, large-text option, adjustable or mutable sound, low-power 3D mode, works on phones.
 
 | | |
@@ -47,7 +49,8 @@ Most GRC courses are slides and acronyms. Audit Trail teaches the same material 
 | ![Hub](docs/screenshots/hub.png) | ![Concept card](docs/screenshots/lesson.png) |
 | ![Heat map question](docs/screenshots/question.png) | ![Boss battle](docs/screenshots/boss.png) |
 | ![Spot-the-flaw document question](docs/screenshots/spot.png) | ![Stage 2 audit evidence locker](docs/screenshots/evidence.png) |
-| ![Statement of Applicability builder](docs/screenshots/soa.png) | |
+| ![Statement of Applicability builder](docs/screenshots/soa.png) | ![CSF wheel question](docs/screenshots/wheel.png) |
+| ![Six-Hour Clock boss](docs/screenshots/clock.png) | |
 
 ## Accuracy policy
 

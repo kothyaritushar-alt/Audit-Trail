@@ -1,3 +1,4 @@
+import { CsfWheel } from './Games'
 import type { VisualId } from '../content/types'
 
 /* Small explanatory diagrams drawn for ledger paper. */
@@ -371,6 +372,247 @@ export default function ConceptVisual({ id }: { id: VisualId }) {
         </svg>
       )
     }
+    case 'csfwheel':
+      return <div style={{ display: 'grid', placeItems: 'center' }}><CsfWheel size={260} /></div>
+    case 'csfcore':
+      return (
+        <svg viewBox="0 0 420 170" role="img" aria-label="The CSF Core as a tree: 6 functions, 22 categories, 106 subcategories, with the example PR, PR.AA and PR.AA-01">
+          {[['6', 'Functions', 'PR · Protect', '#7b4fd1'], ['22', 'Categories', 'PR.AA · Identity, authentication, access control', INK], ['106', 'Subcategories', 'PR.AA-01 · identities and credentials managed', GREEN]].map(([n, t, ex, c], i) => (
+            <g key={t}>
+              <rect x={10 + i * 22} y={12 + i * 48} width={400 - i * 44} height={40} rx={8} fill="white" stroke={c} strokeWidth={2.2} />
+              <T x={34 + i * 22} y={38 + i * 48} s={17} c={c}>{n}</T>
+              <T x={62 + i * 22} y={30 + i * 48} s={11.5} a="start">{t}</T>
+              <T x={62 + i * 22} y={45 + i * 48} s={10} a="start" w={400} c={MUTE}>{ex}</T>
+            </g>
+          ))}
+          <T x={210} y={164} s={11.5} w={400} c={MUTE}>Read an ID left to right: function · category · outcome number</T>
+        </svg>
+      )
+    case 'profilegap': {
+      const fns = [['GV', 2, 3], ['ID', 2, 3], ['PR', 2, 3], ['DE', 1, 3], ['RS', 2, 3], ['RC', 1, 2]] as const
+      return (
+        <svg viewBox="0 0 420 176" role="img" aria-label="Current versus target profile by function, showing the gaps">
+          {[1, 2, 3, 4].map((t) => <g key={t}><line x1={40} x2={410} y1={140 - t * 30} y2={140 - t * 30} stroke="#c9dcc9" /><T x={30} y={144 - t * 30} s={9.5} w={400} c={MUTE}>{String(t)}</T></g>)}
+          {fns.map(([f, cur, tgt], i) => {
+            const x = 58 + i * 60
+            return (
+              <g key={f}>
+                <rect x={x} y={140 - tgt * 30} width={36} height={tgt * 30} rx={4} fill="none" stroke={AMBER} strokeWidth={2} strokeDasharray="5 3" />
+                <rect x={x + 4} y={140 - cur * 30} width={28} height={cur * 30} rx={3} fill={INK} />
+                {tgt > cur && <T x={x + 18} y={134 - tgt * 30} s={10} c={AMBER}>{`+${tgt - cur}`}</T>}
+                <T x={x + 18} y={156} s={11}>{f}</T>
+              </g>
+            )
+          })}
+          <T x={14} y={30} s={9.5} w={400} c={MUTE} a="start">Tier</T>
+          <rect x={60} y={163} width={12} height={9} fill={INK} /><T x={76} y={171} s={10} a="start" w={400}>Current</T>
+          <rect x={140} y={163} width={12} height={9} fill="none" stroke={AMBER} strokeDasharray="3 2" /><T x={156} y={171} s={10} a="start" w={400}>Target</T>
+          <T x={330} y={171} s={10} w={400} c={MUTE}>gaps → action plan</T>
+        </svg>
+      )
+    }
+    case 'tiers': {
+      const tiers = [['1', 'Partial', 'ad hoc'], ['2', 'Risk Informed', 'approved, maybe not policy'], ['3', 'Repeatable', 'formal policy'], ['4', 'Adaptive', 'keeps adapting']]
+      return (
+        <svg viewBox="0 0 420 176" role="img" aria-label="CSF Tiers as a staircase: 1 Partial, 2 Risk Informed, 3 Repeatable, 4 Adaptive">
+          {tiers.map(([n, t, d], i) => (
+            <g key={n}>
+              <rect x={10 + i * 100} y={124 - i * 30} width={98} height={44 + i * 30} rx={6} fill={i === 2 ? 'rgba(31,157,99,.12)' : 'white'} stroke={i === 2 ? GREEN : INK} strokeWidth={2} />
+              <T x={59 + i * 100} y={148 - i * 30} s={18} c={AMBER}>{n}</T>
+              <T x={59 + i * 100} y={162 - i * 30} s={9.5} w={400} c={MUTE}>{d}</T>
+              <T x={59 + i * 100} y={116 - i * 30} s={11.5}>{t}</T>
+            </g>
+          ))}
+          <T x={110} y={20} s={10.5} w={400} c={MUTE}>Choose targets by risk,</T>
+          <T x={110} y={34} s={10.5} w={400} c={MUTE}>requirements and resources</T>
+        </svg>
+      )
+    }
+    case 'control':
+      return (
+        <svg viewBox="0 0 420 150" role="img" aria-label="Anatomy of a control ID: AC is the family, 2 is the control, (1) is the enhancement">
+          <T x={210} y={64} s={46} c={INK}>AC-2(1)</T>
+          <path d="M120 74 v14 h44 v-14" fill="none" stroke={AMBER} strokeWidth={2} />
+          <path d="M198 74 v14 h22 v-14" fill="none" stroke="#7b4fd1" strokeWidth={2} />
+          <path d="M240 74 v14 h56 v-14" fill="none" stroke={GREEN} strokeWidth={2} />
+          <T x={142} y={106} s={11} c={AMBER}>family</T><T x={142} y={120} s={10} w={400} c={MUTE}>Access Control</T>
+          <T x={209} y={106} s={11} c="#7b4fd1">control</T><T x={209} y={120} s={10} w={400} c={MUTE}>Account Management</T>
+          <T x={290} y={106} s={11} c={GREEN}>enhancement</T><T x={290} y={120} s={10} w={400} c={MUTE}>automated</T>
+          <T x={210} y={144} s={11} w={400} c={MUTE}>20 families · baselines in SP 800-53B</T>
+        </svg>
+      )
+    case 'fips199': {
+      const rows = [['Confidentiality', 1], ['Integrity', 2], ['Availability', 0]] as const
+      const lv = ['Low', 'Moderate', 'High']
+      return (
+        <svg viewBox="0 0 420 170" role="img" aria-label="FIPS 199 ratings for the grants system: confidentiality Moderate, integrity High, availability Low; overall High by the high-water mark">
+          {lv.map((l, i) => <T key={l} x={170 + i * 70} y={18} s={10.5} c={MUTE}>{l}</T>)}
+          {rows.map(([r, v], i) => (
+            <g key={r}>
+              <T x={14} y={46 + i * 34} s={12} a="start">{r}</T>
+              {lv.map((_, j) => <rect key={j} x={140 + j * 70} y={30 + i * 34} width={60} height={24} rx={12} fill={j === v ? [GREEN, AMBER, RED][j] : 'white'} stroke="#c9dcc9" />)}
+            </g>
+          ))}
+          <path d="M300 30 v94" stroke={RED} strokeWidth={2} strokeDasharray="4 3" />
+          <rect x={120} y={134} width={180} height={28} rx={14} fill={RED} />
+          <T x={210} y={153} s={12} c="white">Overall: High</T>
+          <T x={360} y={153} s={10} w={400} c={MUTE}>high-water mark</T>
+        </svg>
+      )
+    }
+    case 'rmf': {
+      const steps = ['Prepare', 'Categorize', 'Select', 'Implement', 'Assess', 'Authorize', 'Monitor']
+      return (
+        <svg viewBox="0 0 420 170" role="img" aria-label="The seven RMF steps as a board-game path: Prepare, Categorize, Select, Implement, Assess, Authorize, Monitor, looping back">
+          <defs><marker id="ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill={MUTE} /></marker></defs>
+          {steps.map((st, i) => {
+            const top = i < 4, x = top ? 38 + i * 112 : 38 + (6 - i) * 112 + 56, y = top ? 40 : 118
+            return (
+              <g key={st}>
+                <circle cx={x} cy={y} r={24} fill={st === 'Authorize' ? AMBER : st === 'Prepare' ? GREEN : 'white'} stroke={INK} strokeWidth={2} />
+                <T x={x} y={y + 6} s={15} c={st === 'Authorize' || st === 'Prepare' ? 'white' : INK}>{String(i + 1)}</T>
+                <T x={x} y={top ? y - 30 : y + 40} s={11}>{st}</T>
+              </g>
+            )
+          })}
+          {[0, 1, 2].map((i) => <path key={i} d={`M${64 + i * 112} 40 h58`} stroke={MUTE} strokeWidth={2} markerEnd="url(#ah4)" />)}
+          <path d="M374 64 C 380 90, 360 104, 348 110" stroke={MUTE} strokeWidth={2} fill="none" markerEnd="url(#ah4)" />
+          {[0, 1].map((i) => <path key={i} d={`M${296 - i * 112} 118 h-58`} stroke={MUTE} strokeWidth={2} markerEnd="url(#ah4)" />)}
+          <path d="M100 98 C 112 84, 128 74, 138 64" stroke={GREEN} strokeWidth={2} fill="none" strokeDasharray="4 3" markerEnd="url(#ah4)" />
+        </svg>
+      )
+    }
+    case 'crosswalk':
+      return (
+        <svg viewBox="0 0 420 176" role="img" aria-label="Example mapping: one real control, multi-factor authentication, related to ISO/IEC 27001 8.5, CSF PR.AA outcomes, and SP 800-53 IA-2(1) and IA-2(2)">
+          <rect x={140} y={58} width={140} height={44} rx={22} fill={INK} />
+          <T x={210} y={78} s={12} c="white">Our control</T>
+          <T x={210} y={94} s={10.5} c="white" w={400}>MFA for all staff</T>
+          {[['ISO/IEC 27001', '8.5 Secure authentication', 70, 22], ['NIST CSF 2.0', 'PR.AA outcomes', 350, 22], ['SP 800-53', 'IA-2(1), IA-2(2) MFA', 210, 138]].map(([a, b, x, y]) => (
+            <g key={a as string}>
+              <rect x={(x as number) - 66} y={(y as number) - 18} width={132} height={36} rx={8} fill="white" stroke={AMBER} strokeWidth={2} />
+              <T x={x as number} y={(y as number) - 3} s={10.5} c={AMBER}>{a as string}</T>
+              <T x={x as number} y={(y as number) + 11} s={9.5} w={400}>{b as string}</T>
+            </g>
+          ))}
+          <path d="M140 72 L118 40" stroke={AMBER} strokeWidth={1.6} strokeDasharray="4 3" />
+          <path d="M280 72 L302 40" stroke={AMBER} strokeWidth={1.6} strokeDasharray="4 3" />
+          <path d="M210 102 L210 120" stroke={AMBER} strokeWidth={1.6} strokeDasharray="4 3" />
+          <T x={210} y={172} s={9.5} w={400} c={MUTE}>Our example mapping, not NIST’s official table</T>
+        </svg>
+      )
+    case 'irmodel':
+      return (
+        <svg viewBox="0 0 420 172" role="img" aria-label="Two models: SP 800-61 Rev. 2's four phases, and Rev. 3 mapping incident response onto the CSF functions">
+          <T x={100} y={16} s={11} c={MUTE}>Rev. 2 (2012)</T>
+          {['Preparation', 'Detection & Analysis', 'Contain, Eradicate, Recover', 'Post-Incident Activity'].map((t, i) => (
+            <g key={t}>
+              <rect x={10} y={24 + i * 34} width={180} height={28} rx={14} fill="white" stroke={INK} strokeWidth={1.6} />
+              <T x={100} y={42 + i * 34} s={10.5}>{t}</T>
+            </g>
+          ))}
+          <T x={310} y={16} s={11} c={MUTE}>Rev. 3 (2025)</T>
+          <rect x={220} y={24} width={190} height={60} rx={10} fill="rgba(217,138,11,.1)" stroke={AMBER} strokeWidth={1.6} />
+          <T x={315} y={44} s={10.5} c={AMBER}>Preparation + lessons learned</T>
+          <T x={315} y={64} s={11}>Govern · Identify · Protect</T>
+          <rect x={220} y={94} width={190} height={60} rx={10} fill="rgba(217,67,59,.08)" stroke={RED} strokeWidth={1.6} />
+          <T x={315} y={114} s={10.5} c={RED}>Incident response</T>
+          <T x={315} y={134} s={11}>Detect · Respond · Recover</T>
+          <T x={210} y={168} s={10} w={400} c={MUTE}>Same work, now part of everyday risk management</T>
+        </svg>
+      )
+    case 'containment': {
+      const st = [['Contain', 'isolate (keep it on), block, cut access', RED], ['Eradicate', 'remove, disable accounts, close ways in', AMBER], ['Recover', 'restore clean, patch, monitor', GREEN]] as const
+      return (
+        <svg viewBox="0 0 420 130" role="img" aria-label="Contain, then eradicate, then recover">
+          <defs><marker id="ah5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill={MUTE} /></marker></defs>
+          {st.map(([a, b, c], i) => (
+            <g key={a}>
+              <rect x={8 + i * 140} y={20} width={124} height={80} rx={12} fill="white" stroke={c} strokeWidth={2.4} />
+              <T x={70 + i * 140} y={52} s={15} c={c}>{a}</T>
+              <foreignObject x={14 + i * 140} y={60} width={112} height={38}><div style={{ font: '400 10px/1.25 Atkinson Hyperlegible Next, sans-serif', color: MUTE, textAlign: 'center' }}>{b}</div></foreignObject>
+              {i < 2 && <path d={`M${134 + i * 140} 60 h10`} stroke={MUTE} strokeWidth={2} markerEnd="url(#ah5)" />}
+            </g>
+          ))}
+          <T x={210} y={124} s={10.5} w={400} c={MUTE}>Isolate, but keep machines on (unless you can’t disconnect them)</T>
+        </svg>
+      )
+    }
+    case 'custody': {
+      const vol = [['Memory, running processes', RED], ['Temporary files', AMBER], ['Disk', INK], ['Remote logs', INK], ['Archives, backups', MUTE]] as const
+      return (
+        <svg viewBox="0 0 420 170" role="img" aria-label="Order of volatility from memory to archives, and a chain-of-custody log">
+          <T x={92} y={14} s={10.5} c={MUTE}>collect first ↓</T>
+          {vol.map(([t, c], i) => (
+            <g key={t}>
+              <rect x={10 + i * 6} y={22 + i * 28} width={164 - i * 12} height={24} rx={6} fill="white" stroke={c} strokeWidth={1.8} />
+              <T x={92} y={38 + i * 28} s={10}>{t}</T>
+            </g>
+          ))}
+          <rect x={210} y={22} width={200} height={136} rx={6} fill="white" stroke={INK} strokeWidth={1.6} />
+          <T x={310} y={40} s={11}>Chain of custody · E-03</T>
+          {[['02:14', 'collected · hash ✓'], ['02:40', 'handed over · signed'], ['04:02', 'to safe · hash ✓']].map(([t, d], i) => (
+            <g key={t}>
+              <T x={222} y={64 + i * 26} s={10} a="start" c={AMBER}>{t}</T>
+              <T x={262} y={64 + i * 26} s={10} a="start" w={400}>{d}</T>
+            </g>
+          ))}
+          <T x={310} y={146} s={9.5} w={400} c={MUTE}>who · when · how · every hand-over</T>
+        </svg>
+      )
+    }
+    case 'certin':
+      return (
+        <svg viewBox="0 0 420 178" role="img" aria-label="CERT-In Directions: report within 6 hours, keep logs 180 days in India, sync clocks to NIC or NPL, name a point of contact">
+          <circle cx={84} cy={80} r={66} fill="white" stroke={RED} strokeWidth={3} />
+          <path d="M84 80 L84 22 A58 58 0 0 1 84 138 Z" fill="rgba(217,67,59,.15)" />
+          {[0, 90, 180, 270].map((d) => <line key={d} x1={84} y1={18} x2={84} y2={26} stroke={INK} strokeWidth={2} transform={`rotate(${d} 84 80)`} />)}
+          <line x1={84} y1={80} x2={84} y2={30} stroke={INK} strokeWidth={3} strokeLinecap="round" />
+          <line x1={84} y1={80} x2={84} y2={130} stroke={RED} strokeWidth={3} strokeLinecap="round" />
+          <circle cx={84} cy={80} r={4} fill={INK} />
+          <T x={84} y={166} s={11} c={RED}>6 hours from noticing</T>
+          {[['180 days', 'logs of all ICT systems, kept in India'], ['NIC / NPL', 'clocks synced to national time servers'], ['1 person', 'point of contact for CERT-In'], ['5 years', 'customer records (cloud, VPN, data centres)']].map(([a, b], i) => (
+            <g key={a}>
+              <T x={176} y={30 + i * 36} s={13} a="start" c={AMBER}>{a}</T>
+              <T x={176} y={46 + i * 36} s={10} a="start" w={400} c={MUTE}>{b}</T>
+            </g>
+          ))}
+        </svg>
+      )
+    case 'clocks': {
+      const c = [['CERT-In', '6 h', 6, RED], ['DPDP Rule 7*', '72 h', 72, AMBER], ['GDPR', '72 h', 72, INK], ['SEC', '4 business days', 96, '#7b4fd1'], ['HIPAA', '≤ 60 days', 1440, GREEN]] as const
+      const x = (h: number) => 120 + Math.log10(h) / Math.log10(1440) * 240
+      return (
+        <svg viewBox="0 0 420 182" role="img" aria-label="Notification deadlines on a log scale: CERT-In 6 hours, DPDP Rule 7 72 hours from May 2027, GDPR 72 hours, SEC four business days, HIPAA up to 60 days">
+          <line x1={120} y1={150} x2={364} y2={150} stroke={MUTE} />
+          {[[1, '1 h'], [24, '1 day'], [168, '1 week'], [1440, '60 days']].map(([h, l]) => <g key={l as string}><line x1={x(h as number)} x2={x(h as number)} y1={146} y2={154} stroke={MUTE} /><T x={x(h as number)} y={166} s={9} w={400} c={MUTE}>{l as string}</T></g>)}
+          {c.map(([n, l, h, col], i) => (
+            <g key={n}>
+              <T x={10} y={24 + i * 26} s={10.5} a="start">{n}</T>
+              <line x1={120} y1={20 + i * 26} x2={x(h)} y2={20 + i * 26} stroke={col} strokeWidth={8} strokeLinecap="round" />
+              <T x={x(h) + 8} y={24 + i * 26} s={9.5} a="start" w={400} c={col}>{l}</T>
+            </g>
+          ))}
+          <T x={210} y={178} s={8.5} w={400} c={MUTE}>* due to apply from May 2027 · bars on a log scale</T>
+        </svg>
+      )
+    }
+    case 'lessons':
+      return (
+        <svg viewBox="0 0 420 140" role="img" aria-label="Lessons learned loop: review, decide changes, update controls and playbooks, practise, back to review">
+          <defs><marker id="ah6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill={MUTE} /></marker></defs>
+          {[['Review', 'blameless, soon'], ['Decide', 'what changes'], ['Update', 'risks, controls, playbooks'], ['Practise', 'tabletop exercises']].map(([a, b], i) => (
+            <g key={a}>
+              <rect x={6 + i * 104} y={30} width={96} height={60} rx={30} fill={i === 0 ? GREEN : 'white'} stroke={i === 0 ? GREEN : INK} strokeWidth={2} />
+              <T x={54 + i * 104} y={56} s={12} c={i === 0 ? 'white' : INK}>{a}</T>
+              <T x={54 + i * 104} y={73} s={9} w={400} c={i === 0 ? 'white' : MUTE}>{b}</T>
+              {i < 3 && <path d={`M${103 + i * 104} 60 h4`} stroke={MUTE} strokeWidth={2} markerEnd="url(#ah6)" />}
+            </g>
+          ))}
+          <path d="M366 92 C 340 130, 80 130, 54 92" stroke={GREEN} strokeWidth={2} fill="none" strokeDasharray="4 3" markerEnd="url(#ah6)" />
+          <T x={210} y={18} s={10.5} w={400} c={MUTE}>Measure: time to detect, contain and recover</T>
+        </svg>
+      )
     default:
       return null
   }

@@ -14,12 +14,16 @@ Audit Trail is built in phases. Each floor of Novaterra Tower is one world. A fl
 - Floor 3, **The Certification Siege**: ISO/IEC 27001:2022 from what a certificate proves to the Stage 2 audit, in eight lessons framed as a 180-day countdown, with the Stage 2 Audit boss (an evidence locker).
 - New: spot-the-flaw document questions, an evidence-mode boss, Farah Siddiqui (lead auditor), a Statement of Applicability builder for all 93 Annex A controls in the Portfolio Forge, and a countdown-clock ambience.
 
+## Phase 3 (shipped)
+
+- Floor 4, **The Federal Grid**: NIST CSF 2.0, profiles and tiers, SP 800-53 Rev. 5 and its baselines, FIPS 199, the Risk Management Framework and crosswalks, in eight lessons, with the Authorization to Operate boss.
+- Floor 5, **The Six-Hour Clock**: incident response from triage to lessons learned, evidence handling, CERT-In’s six-hour rule and breach clocks across laws, in seven lessons, with a boss played against a live incident clock.
+- New: the CSF wheel, memory-match pairs and rating-table questions, a clock-mode boss where choices cost minutes and Ruth Calloway (authorizing official). Floor 5 reuses the countdown-clock ambience.
+
 ## Next floors
 
 | Floor | World | What it will teach |
 |---|---|---|
-| 4 | The Federal Grid | NIST CSF 2.0 (including Govern), profiles and tiers, SP 800-53 Rev. 5 (Release 5.2.0), the Risk Management Framework. |
-| 5 | The Six-Hour Clock | Incident response lifecycle, CERT-In Directions (six-hour reporting), evidence handling, breach-notice comparison across laws. Live incident clock boss. |
 | 6 | Bharat Data Vault | DPDP Act 2023 and DPDP Rules 2025 with their phased commencement, consent and notice, Significant Data Fiduciaries, the Data Protection Board; RBI and SEBI CSCRF overview. Forge: DPDP readiness assessment. |
 | 7 | Borderless | GDPR, DPIAs, privacy by design, cross-border transfers. |
 | 8 | The Hospital Contract | HIPAA Privacy, Security and Breach Notification Rules, BAAs, and the status of the proposed Security Rule overhaul. |

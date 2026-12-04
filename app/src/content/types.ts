@@ -1,4 +1,4 @@
-export type SpeakerId = 'meera' | 'kabir' | 'aria' | 'farah' | 'you' | 'narrator'
+export type SpeakerId = 'meera' | 'kabir' | 'aria' | 'farah' | 'ruth' | 'you' | 'narrator'
 
 export type SfxId =
   | 'ui-click' | 'ui-select' | 'correct' | 'wrong' | 'xp' | 'rank-up' | 'stamp' | 'paper'
@@ -8,6 +8,8 @@ export type AmbienceId = 'amb-night' | 'amb-tension' | 'amb-office' | 'amb-clock
 
 export type VisualId = 'grc' | 'cia' | 'docs' | 'controls' | 'themes' | 'risk' | 'heatmap' | 'ale' | 'appetite' | 'treat' | 'register'
   | 'certchain' | 'clauses' | 'scope' | 'newcontrols' | 'soa' | 'evidence' | 'checkloop' | 'stages'
+  | 'csfwheel' | 'csfcore' | 'profilegap' | 'tiers' | 'control' | 'fips199' | 'rmf' | 'crosswalk'
+  | 'irmodel' | 'containment' | 'custody' | 'certin' | 'clocks' | 'lessons'
 
 export interface Line {
   who: SpeakerId
@@ -75,7 +77,33 @@ export interface SpotQ {
   explain: string
   sources?: string[]
 }
-export type Question = SingleQ | MultiQ | OrderQ | SortQ | NumberQ | GridQ | SpotQ
+/** Spin-the-wheel sorter: one card at a time, tap the NIST CSF function it belongs to.
+    Functions: 0 Govern (centre), 1 Identify, 2 Protect, 3 Detect, 4 Respond, 5 Recover. */
+export interface WheelQ {
+  type: 'wheel'
+  prompt: string
+  items: { text: string; fn: number; why: string }[]
+  explain: string
+  sources?: string[]
+}
+/** Memory match: flip two cards at a time to pair each left item with its right item. */
+export interface PairsQ {
+  type: 'pairs'
+  prompt: string
+  pairs: [string, string][]
+  explain: string
+  sources?: string[]
+}
+/** Pick one option on every row (e.g. rate confidentiality, integrity and availability). */
+export interface RowsQ {
+  type: 'rows'
+  prompt: string
+  options: string[]
+  rows: { label: string; detail?: string; answer: number }[]
+  explain: string
+  sources?: string[]
+}
+export type Question = SingleQ | MultiQ | OrderQ | SortQ | NumberQ | GridQ | SpotQ | WheelQ | PairsQ | RowsQ
 
 export interface SceneBeat {
   kind: 'scene'
@@ -129,7 +157,7 @@ export interface Lesson {
 export interface BossRound {
   claim: string
   /** evidence mode: what kind of evidence each option is (Record, Policy, Promise…) */
-  options: { text: string; good: boolean; reply: string; why: string; kind?: string }[]
+  options: { text: string; good: boolean; reply: string; why: string; kind?: string; /** clock mode: minutes this choice costs */ cost?: number }[]
 }
 export interface Boss {
   id: string
@@ -144,8 +172,10 @@ export interface Boss {
   win: Line[]
   lose: Line[]
   sources: string[]
-  /** 'debate' (default): answer a claim. 'evidence': pick the evidence that proves it. */
-  mode?: 'debate' | 'evidence'
+  /** 'debate' (default): answer a claim. 'evidence': pick the evidence that proves it. 'clock': every choice costs time against a deadline. */
+  mode?: 'debate' | 'evidence' | 'clock'
+  /** clock mode: minutes available and what the deadline is */
+  clock?: { minutes: number; label: string; startAt: string }
   meterLabel?: string
   badge: string
   /** shown on the Next up card */
@@ -171,6 +201,8 @@ export interface Source {
   publisher: string
   url: string
   note?: string
+  /** when this source was last opened and checked; defaults to CHECKED_ON */
+  checked?: string
 }
 
 export interface Term {
