@@ -32,6 +32,7 @@ Audit Trail teaches real frameworks, laws and standards. This log records how co
 
 | Date | Scope | Result |
 |---|---|---|
+| 4 December 2026 | Animated diagrams and concept sheets (Floors 1 to 5) | No new claims: every diagram caption restates lesson text or Codex definitions already checked, and concept sheets are assembled from each lesson’s own recap, terms, question and sources. |
 | 4 December 2026 | Floor 5, the Six-Hour Clock boss, Floor 5 Codex terms and visuals | See below. |
 | 4 December 2026 | Floor 4, the Authorization to Operate boss, Floor 4 Codex terms and visuals | See below. |
 | 3 December 2026 | Floor 3, the Stage 2 Audit boss, Floor 3 Codex terms, the Annex A control list and the sample Statement of Applicability | See below. |

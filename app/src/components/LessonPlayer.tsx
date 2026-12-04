@@ -11,6 +11,10 @@ import ConceptVisual from './ConceptVisual'
 import Sources from './Sources'
 import { SOURCES } from '../content/sources'
 import Stamp from './Stamp'
+import FlowDiagram from './FlowDiagram'
+import ConceptSheet, { printSheet } from './ConceptSheet'
+import { FLOWS } from '../content/flows'
+import { ClockOut, ShiftClock } from './ShiftClock'
 
 function useTypewriter(text: string, instant: boolean) {
   const [n, setN] = useState(instant ? text.length : 0)
@@ -72,7 +76,8 @@ function ConceptView({ beat }: { beat: ConceptBeat }) {
       <article className="paper concept on-paper">
         <h2>{beat.title}</h2>
         <p className="plain">{beat.plain}</p>
-        {beat.visual && <div className="visual"><ConceptVisual id={beat.visual} /></div>}
+        {beat.visual && FLOWS[beat.visual] && <FlowDiagram key={beat.id} spec={FLOWS[beat.visual]!} />}
+        {beat.visual && !FLOWS[beat.visual] && <div className="visual"><ConceptVisual id={beat.visual} /></div>}
         {beat.detail && <p className="detail">{beat.detail}</p>}
         {beat.example && (
           <div className="example">
@@ -125,20 +130,19 @@ function ChoiceView({ beat, picked, onPick, name }: { beat: ChoiceBeat; picked: 
   )
 }
 
-function RecapView({ beat, correct, total, title }: { beat: RecapBeat; correct: number; total: number; title: string }) {
+function RecapView({ lessonId, correct, total }: { beat: RecapBeat; lessonId: string; correct: number; total: number; title: string }) {
+  const planned = LESSON_BY_ID[lessonId]?.minutes ?? 5
   return (
-    <div className="col">
-      <article className="paper recap on-paper">
-        <span className="meta">Shift report</span>
-        <h2>{title}</h2>
-        <p className="mute" style={{ marginTop: 0 }}>What you can now explain:</p>
-        <ul>{beat.points.map((p, i) => <li key={i}>{p}</li>)}</ul>
+    <div className="col col-wide">
+      <ConceptSheet lessonId={lessonId} onPrint={() => printSheet(lessonId)}>
         <div className="tally">
           <div><b>{correct}/{total}</b><span className="meta">right first time</span></div>
           <div><b>+50</b><span className="meta">XP for finishing (first time)</span></div>
+          <ClockOut lessonId={lessonId} planned={planned} />
+          <div><b>+1</b><span className="meta">concept sheet for your Codex</span></div>
         </div>
-        {correct < total && <p className="note-red" style={{ marginTop: '1rem' }}>Missed ones are waiting in your Memory Vault. A two-minute review makes them stick.</p>}
-      </article>
+        {correct < total && <p className="note-red" style={{ marginTop: '0.8rem' }}>Missed ones are waiting in your Memory Vault. A two-minute review makes them stick.</p>}
+      </ConceptSheet>
     </div>
   )
 }
@@ -232,6 +236,7 @@ export default function LessonPlayer({ id }: { id: string }) {
           <span className="meta">Floor {world.floor} · {world.title}</span>
           <b>{lesson.title}</b>
         </div>
+        <ShiftClock lessonId={lesson.id} planned={lesson.minutes} />
         <div className="segs" aria-label={`Step ${bi + 1} of ${lesson.beats.length}`}>
           {lesson.beats.map((_, i) => <i key={i} className={i < bi ? 'is-done' : i === bi ? 'is-now' : ''} />)}
         </div>
@@ -239,6 +244,7 @@ export default function LessonPlayer({ id }: { id: string }) {
       </header>
 
       <div className="overlay-body" ref={bodyRef} onClick={(e) => { if (beat.kind === 'scene' && (e.target as HTMLElement).closest('.speech')) next() }}>
+        <div key={bi} className="beat">
         {beat.kind === 'scene' && <SceneView beat={beat} line={line} name={playerName} reduce={reduce} typer={typer} />}
         {beat.kind === 'concept' && <ConceptView beat={beat} />}
         {beat.kind === 'question' && (
@@ -255,7 +261,8 @@ export default function LessonPlayer({ id }: { id: string }) {
             void sound.play(o.good ? 'correct' : 'wrong', 0.8)
           }} />
         )}
-        {beat.kind === 'recap' && <RecapView beat={beat} correct={correct} total={questionBeats.length} title={lesson.title} />}
+        {beat.kind === 'recap' && <RecapView beat={beat} lessonId={lesson.id} correct={correct} total={questionBeats.length} title={lesson.title} />}
+        </div>
       </div>
 
       <footer className="overlay-foot">

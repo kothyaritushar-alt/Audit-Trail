@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { TERMS } from '../content/glossary'
 import { SOURCES } from '../content/sources'
 import { LESSONS, WORLDS } from '../content/worlds'
 import type { QuestionBeat } from '../content/types'
-import { RANKS, SAMPLE_REGISTER, rankFor, useGame, type RiskRow, type SoaRow } from '../state/store'
+import { RANKS, SAMPLE_REGISTER, rankFor, studyStats, useGame, type RiskRow, type SoaRow } from '../state/store'
 import { ANNEX_A, type AnnexControl, type Theme } from '../content/annexA'
 import { sound } from '../audio/sound'
 import QuestionCard from './QuestionCard'
 import { heatColor } from './ConceptVisual'
+import ConceptSheet, { printSheet } from './ConceptSheet'
 
 function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
@@ -24,11 +26,11 @@ function Drawer({ title, onClose, children }: { title: string; onClose: () => vo
   )
 }
 
-function Modal({ title, onClose, wide, children }: { title: string; onClose: () => void; wide?: boolean; children: ReactNode }) {
+function Modal({ title, onClose, wide, top, children }: { title: string; onClose: () => void; wide?: boolean; top?: boolean; children: ReactNode }) {
   return (
     <>
-      <div className="scrim" onClick={onClose} />
-      <div className={`modal${wide ? ' is-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div className={`scrim${top ? ' is-top' : ''}`} onClick={onClose} />
+      <div className={`modal${wide ? ' is-wide' : ''}${top ? ' is-top' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <header className="drawer-head">
           <h2>{title}</h2>
           <button type="button" className="btn btn-quiet" onClick={onClose} aria-label="Close">✕</button>
@@ -43,10 +45,16 @@ function Modal({ title, onClose, wide, children }: { title: string; onClose: () 
 export function Codex() {
   const { codex, open } = useGame()
   const [q, setQ] = useState('')
+  const [tab, setTab] = useState<'terms' | 'sheets'>('terms')
   const have = new Set(codex)
   const list = TERMS.filter((t) => !q || (t.term + ' ' + t.plain).toLowerCase().includes(q.toLowerCase()))
   return (
     <Drawer title="Codex" onClose={() => open(null)}>
+      <div className="tabs" role="tablist" aria-label="Codex sections">
+        <button type="button" role="tab" aria-selected={tab === 'terms'} className={`tab${tab === 'terms' ? ' is-on' : ''}`} onClick={() => setTab('terms')}>Terms</button>
+        <button type="button" role="tab" aria-selected={tab === 'sheets'} className={`tab${tab === 'sheets' ? ' is-on' : ''}`} onClick={() => setTab('sheets')}>Concept sheets</button>
+      </div>
+      {tab === 'sheets' ? <SheetBinder /> : <>
       <p className="drawer-intro">Every term you’ve learned, in plain words, with the official wording where one exists. {codex.length} of {TERMS.length} unlocked. Each source shows the date it was last checked.</p>
       <input className="search" type="search" placeholder="Search terms" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the Codex" />
       {list.map((t) => {
@@ -75,7 +83,49 @@ export function Codex() {
           </article>
         )
       })}
+      </>}
     </Drawer>
+  )
+}
+
+/* ---------------------------------------------------------- Concept sheets */
+function SheetBinder() {
+  const { completed } = useGame()
+  const [openId, setOpenId] = useState<string | null>(null)
+  const done = LESSONS.filter((l) => completed[l.id]).length
+  return (
+    <>
+      <p className="drawer-intro">One page per lesson: the big idea, what to remember, the diagram, key terms and a question to test yourself. Finish a lesson to unlock its sheet. {done} of {LESSONS.length} unlocked.</p>
+      {WORLDS.filter((w) => w.open).map((w) => (
+        <section key={w.floor} className="binder-floor">
+          <h3>Floor {w.floor} · {w.title}</h3>
+          <ul>
+            {w.lessons.map((id, i) => {
+              const l = LESSONS.find((x) => x.id === id)!
+              const ok = !!completed[id]
+              return (
+                <li key={id} className={ok ? '' : 'is-locked'}>
+                  <span className="binder-n">{i + 1}</span>
+                  <span className="binder-t"><b>{l.title}</b><span>{ok ? l.summary : 'Finish this lesson to unlock its sheet'}</span></span>
+                  {ok && (
+                    <span className="binder-actions">
+                      <button type="button" className="btn btn-ghost" onClick={() => setOpenId(id)}>Open</button>
+                      <button type="button" className="btn btn-quiet" onClick={() => printSheet(id)} aria-label={`Save ${l.title} as PDF`}>PDF</button>
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+      {openId && createPortal(
+        <Modal title="Concept sheet" wide top onClose={() => setOpenId(null)}>
+          <ConceptSheet lessonId={openId} onPrint={() => printSheet(openId)} />
+        </Modal>,
+        document.body,
+      )}
+    </>
   )
 }
 
@@ -345,6 +395,7 @@ export function Forge() {
 export function Career() {
   const { xp, trust, completed, bossWins, open, codex, playerName } = useGame()
   const r = rankFor(xp)
+  const st = studyStats(useGame.getState().study)
   const badges = [
     { name: 'First Shift', got: !!completed['w0-l1'], how: 'Finish your first lesson' },
     { name: 'Floor 1 Cleared', got: WORLDS[0].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 1' },
@@ -355,6 +406,10 @@ export function Career() {
     { name: 'Grid Runner', got: !!bossWins['b3-ato'], how: 'Win the authorization to operate' },
     { name: 'Floor 5 Cleared', got: WORLDS[4].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 5' },
     { name: 'Clock Beater', got: !!bossWins['b4-clock'], how: 'Beat the six-hour clock' },
+    { name: 'First Hour', got: st.total >= 3600, how: 'Spend an hour learning' },
+    { name: 'Five Hours', got: st.total >= 5 * 3600, how: 'Spend five hours learning' },
+    { name: '3-Day Streak', got: st.best >= 3, how: 'Learn on three days in a row' },
+    { name: '7-Day Streak', got: st.best >= 7, how: 'Learn on seven days in a row' },
     { name: 'Lexicon', got: codex.length >= 20, how: 'Unlock 20 Codex terms' },
     { name: 'Trusted Voice', got: trust >= 70, how: 'Reach 70 company trust' },
   ]

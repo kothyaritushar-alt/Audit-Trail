@@ -99,6 +99,8 @@ interface State {
   forgeUnlocked: boolean
   seenTips: string[]
   settings: Settings
+  /** seconds of active learning, per local day (YYYY-MM-DD) and per lesson; stays on this device */
+  study: { days: Record<string, number>; lessons: Record<string, number> }
   // session
   screen: Screen
   panel: Panel
@@ -125,6 +127,7 @@ interface State {
   seeTip: (id: string) => void
   setSettings: (s: Partial<Settings>) => void
   setHoverFloor: (f: number | null) => void
+  addStudy: (lessonId: string, seconds: number) => void
   resetAll: () => void
   importSave: (data: unknown) => boolean
 }
@@ -147,6 +150,7 @@ const initial = {
   soa: SAMPLE_SOA,
   forgeUnlocked: false,
   seenTips: [] as string[],
+  study: { days: {}, lessons: {} } as { days: Record<string, number>; lessons: Record<string, number> },
   settings: { sfx: 0.8, ambience: 0.45, muted: false, motion: 'system', textSize: 'standard', quality: 'auto' } as Settings,
 }
 
@@ -241,6 +245,14 @@ export const useGame = create<State>()(
       seeTip: (id) => set({ seenTips: [...get().seenTips, id] }),
       setSettings: (s) => set({ settings: { ...get().settings, ...s } }),
       setHoverFloor: (f) => set({ hoverFloor: f }),
+      addStudy: (lessonId, seconds) => {
+        const st = get().study ?? { days: {}, lessons: {} }
+        const day = dayKey()
+        set({ study: {
+          days: { ...st.days, [day]: (st.days[day] ?? 0) + seconds },
+          lessons: { ...st.lessons, [lessonId]: (st.lessons[lessonId] ?? 0) + seconds },
+        } })
+      },
       resetAll: () => set({ ...initial, register: SAMPLE_REGISTER, soa: SAMPLE_SOA, screen: { name: 'title' }, panel: null }),
       importSave: (data) => {
         if (!data || typeof data !== 'object') return false
@@ -255,7 +267,7 @@ export const useGame = create<State>()(
       partialize: (s) => ({
         playerName: s.playerName, xp: s.xp, trust: s.trust, completed: s.completed, bossWins: s.bossWins,
         answered: s.answered, vault: s.vault, codex: s.codex, trail: s.trail, register: s.register, soa: s.soa,
-        forgeUnlocked: s.forgeUnlocked, seenTips: s.seenTips, settings: s.settings,
+        forgeUnlocked: s.forgeUnlocked, seenTips: s.seenTips, settings: s.settings, study: s.study,
       }),
     },
   ),
@@ -299,4 +311,48 @@ export function nextUp(completed: Record<string, unknown>, bossWins: Record<stri
 
 export function fill(text: string, name: string) {
   return text.replaceAll('{name}', name || 'there')
+}
+
+
+/* ------------------------------------------------------------ learning time */
+export function dayKey(d = new Date()) {
+  const p = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
+}
+
+/** A day counts towards a streak once it has at least a minute of active learning. */
+const COUNTS = 60
+
+export function studyStats(study: { days: Record<string, number> } | undefined, now = new Date()) {
+  const days = study?.days ?? {}
+  const total = Object.values(days).reduce((a, b) => a + b, 0)
+  const today = days[dayKey(now)] ?? 0
+  // last 7 days, oldest first
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(now); d.setDate(now.getDate() - (6 - i))
+    return { key: dayKey(d), label: d.toLocaleDateString('en-IN', { weekday: 'narrow' }), seconds: days[dayKey(d)] ?? 0 }
+  })
+  // current streak: counts today if learned today, otherwise ends yesterday
+  let streak = 0
+  const cur = new Date(now)
+  if ((days[dayKey(cur)] ?? 0) < COUNTS) cur.setDate(cur.getDate() - 1)
+  while ((days[dayKey(cur)] ?? 0) >= COUNTS) { streak++; cur.setDate(cur.getDate() - 1) }
+  // longest streak ever
+  const keys = Object.keys(days).filter((k) => days[k] >= COUNTS).sort()
+  let best = 0, run = 0, prev: Date | null = null
+  for (const k of keys) {
+    const [y, m, dd] = k.split('-').map(Number)
+    const d = new Date(y, m - 1, dd)
+    run = prev && Math.round((d.getTime() - prev.getTime()) / DAY) === 1 ? run + 1 : 1
+    best = Math.max(best, run); prev = d
+  }
+  return { total, today, week, streak, best }
+}
+
+export function fmtDuration(seconds: number) {
+  const m = Math.floor(seconds / 60)
+  if (m < 1) return 'under a minute'
+  if (m < 60) return `${m} min`
+  const h = Math.floor(m / 60), r = m % 60
+  return r ? `${h} h ${r} min` : `${h} h`
 }
