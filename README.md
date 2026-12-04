@@ -18,6 +18,8 @@ https://github.com/user-attachments/assets/638f11e8-1799-4045-a154-3bb79dba9cea
 
 Most GRC courses are slides and acronyms. Audit Trail teaches the same material through a story where your choices have consequences, and it holds itself to one rule: **every fact links to its official source.** Standards and laws change, so every source shows the date it was last checked, and the [verification log](docs/VERIFICATION.md) records each content review.
 
+**Floors 1 to 5 are free forever.** Want the next floors first? [Become a founding member](https://kothyaritushar-alt.github.io/Audit-Trail/founders/): ₹999 once, 50 seats, full refund within 7 days.
+
 ## What’s inside
 
 | | |
