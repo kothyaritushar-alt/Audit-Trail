@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useGame } from '../state/store'
 import { sound } from '../audio/sound'
+import { OFFER } from '../content/offer'
 
 export default function TitleScreen() {
   const { playerName, setName, go, xp } = useGame()
@@ -50,6 +51,12 @@ export default function TitleScreen() {
       <p className="title-foot">
         Free and open source. Fictional company, real frameworks: every fact links to its official source. Sound on for the full experience.
       </p>
+      <nav className="title-links" aria-label="About Audit Trail">
+        <a href={OFFER.url}>Founding members</a>
+        <a href="./terms/">Terms</a>
+        <a href="./privacy/">Privacy</a>
+        <a href="./contact/">Contact</a>
+      </nav>
     </main>
   )
 }

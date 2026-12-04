@@ -3,6 +3,7 @@ import { LESSON_BY_ID, WORLDS } from '../content/worlds'
 import { BOSSES } from '../content/boss'
 import { isLessonUnlocked, isWorldUnlocked, nextUp, rankFor, useGame, worldProgress } from '../state/store'
 import { sound } from '../audio/sound'
+import { OFFER } from '../content/offer'
 
 const Icon = {
   codex: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z" /><path d="M8 8h6M8 12h6" /></svg>,
@@ -59,6 +60,8 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
             <span className="meta">Every open floor cleared</span>
             <h2>Floors 1 to {WORLDS.filter((w) => w.open).length} cleared</h2>
             <p>{(() => { const n = WORLDS.find((w) => !w.open); return n ? `Floor ${n.floor}, ${n.title}, arrives in a later update. ` : '' })()}Meanwhile, review your Memory Vault and polish your portfolio in the Portfolio Forge.</p>
+            <a className="btn btn-primary btn-lg btn-block" href={OFFER.url}>Get Floor 6 first</a>
+            <p className="founder-note">Become a founding member: ₹{OFFER.price} once, {OFFER.seats} seats, full refund within {OFFER.refundDays} days.</p>
           </>
         ) : (
           <>
@@ -74,6 +77,10 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
 
       <section className="floors" aria-label="Tower floors">
         <h3>Tower floors · tap a floor to see its lessons</h3>
+        <a className="founder-strip" href={OFFER.url}>
+          <b>Floors 6 to 13 are being built.</b>
+          <span>Founding members fund them and play them first.</span>
+        </a>
         {WORLDS.map((w, wi) => {
           const unlocked = isWorldUnlocked(wi, completed, bossWins)
           const prog = worldProgress(wi, completed, bossWins)
