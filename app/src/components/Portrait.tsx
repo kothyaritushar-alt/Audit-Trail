@@ -1,17 +1,23 @@
 import type { CSSProperties } from 'react'
 import { CHARACTERS } from '../content/characters'
 import type { SpeakerId } from '../content/types'
+import { avatarSrc, rankFor, useGame } from '../state/store'
+
+function YouPortrait({ name }: { name?: string }) {
+  const look = useGame((s) => s.look)
+  const rank = rankFor(useGame((s) => s.xp)).index
+  return (
+    <div className="portrait is-you" aria-hidden>
+      <img src={avatarSrc(look, rank, 'bust')} alt="" />
+      <span className="sr-only">{name || 'You'}</span>
+    </div>
+  )
+}
 
 export default function Portrait({ who, glitch, name }: { who: SpeakerId; glitch?: boolean; name?: string }) {
   const c = CHARACTERS[who]
   const style = { '--who': c.color } as CSSProperties
-  if (who === 'you') {
-    return (
-      <div className="portrait is-narrator" style={style} aria-hidden>
-        <span className="display" style={{ fontSize: '3.4rem', color: 'var(--text)' }}>{(name || 'You').slice(0, 1).toUpperCase()}</span>
-      </div>
-    )
-  }
+  if (who === 'you') return <YouPortrait name={name} />
   if (!c.img) {
     return (
       <div className={`portrait is-narrator`} style={style} aria-hidden>

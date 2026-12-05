@@ -1,12 +1,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { WORLDS } from './content/worlds'
-import { isWorldUnlocked, rankFor, useGame, worldProgress } from './state/store'
+import { avatarSrc, isWorldUnlocked, rankFor, useGame, worldProgress } from './state/store'
 import { installHoverSounds, sound } from './audio/sound'
 import type { FloorState } from './three/Tower3D'
 import TitleScreen from './components/TitleScreen'
 import { Coach, ShiftBoard, TopBar } from './components/Hub'
 import LessonPlayer from './components/LessonPlayer'
 import BossBattle from './components/BossBattle'
+import ExamRoom from './components/Exam'
 import { Career, Codex, Forge, SettingsPanel, Trail, Vault } from './components/Panels'
 import { FounderMoment, MilestoneReward, PayLines } from './components/Journey'
 
@@ -42,7 +43,7 @@ function Toasts() {
 }
 
 function RankUp() {
-  const { rankUp, dismissRankUp, xp } = useGame()
+  const { rankUp, dismissRankUp, xp, look } = useGame()
   useEffect(() => { if (rankUp) void sound.play('rank-up') }, [rankUp])
   if (!rankUp) return null
   const r = rankFor(xp)
@@ -51,6 +52,10 @@ function RankUp() {
       <div className="scrim" />
       <div className="modal" role="dialog" aria-modal="true" aria-label="Promotion">
         <div className="rankup">
+          <div className={`rankup-figure tier-${r.index}`} aria-hidden="true">
+            <img className="ru-prev" src={avatarSrc(look, Math.max(0, r.index - 1))} alt="" />
+            <img className="ru-new" src={avatarSrc(look, r.index)} alt="" />
+          </div>
           <span className="meta">Promotion</span>
           <div className="big">{rankUp}</div>
           <p>Your new title is on your career file. {r.next ? `Next stop: ${r.next.title} at ${r.next.xp} XP.` : 'You reached the top of the tower.'}</p>
@@ -133,6 +138,7 @@ export default function App() {
 
       {screen.name === 'lesson' && <LessonPlayer key={screen.id} id={screen.id} />}
       {screen.name === 'boss' && <BossBattle key={screen.id} id={screen.id} />}
+      {screen.name === 'exam' && <ExamRoom key={screen.id} id={screen.id} />}
 
       {panel === 'codex' && <Codex />}
       {panel === 'trail' && <Trail />}

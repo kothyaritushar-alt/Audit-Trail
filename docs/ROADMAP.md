@@ -30,6 +30,12 @@ Audit Trail is built in phases. Each floor of Novaterra Tower is one world. A fl
 - **Founding pass:** after your first lesson, and again at a few milestones (never more than once a week), the game shows what founding members get. Floors 1 to 5 stay free.
 - **More sound:** hover ticks on mouse devices, panel sounds, a voice blip for each character as they talk, rising chimes for answers in a row, and new sounds for streaks, rewards, freezes and saves.
 
+## Phase 5: characters, exams and certificates (shipped)
+
+- **Player character:** a hologram of the player in two looks, with six versions, one per rank, each adding clothes, a pose, props and a brighter projector. Shown in the top bar, story scenes, the career file and the promotion screen.
+- **Floor 3 exam, ISO/IEC 27001 Essentials:** 20 questions from a pool of 38 across eight topics, 30 minutes, 85% to pass, a new mix on every attempt, results by topic and a full answer review. Free to take, with 150 XP and a badge for the first pass.
+- **Certificates:** passing shows the certificate of completion as a preview in the free game. The printable version (with an editable name and print or save as PDF) is in the Pro edition (`npm run build:pro`). The certificate says plainly that it isn't an ISO or IEC certification or a professional credential.
+
 ## Next floors
 
 | Floor | World | What it will teach |

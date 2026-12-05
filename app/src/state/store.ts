@@ -9,6 +9,7 @@ export type Screen =
   | { name: 'hub' }
   | { name: 'lesson'; id: string }
   | { name: 'boss'; id: string }
+  | { name: 'exam'; id: string }
 
 export type Panel = null | 'codex' | 'trail' | 'vault' | 'forge' | 'settings' | 'career'
 
@@ -61,6 +62,11 @@ export interface Settings {
 
 export const RANKS = CAREERS.map((c) => ({ title: c.title, xp: c.xp }))
 
+/** The player's character image for a rank (index 0 to 5). */
+export function avatarSrc(look: 'a' | 'b', rank: number, kind: 'full' | 'bust' | 'face' = 'full') {
+  return `${import.meta.env.BASE_URL}art/you/you-${look}-${rank + 1}${kind === 'full' ? '' : `-${kind}`}.webp`
+}
+
 export function rankFor(xp: number) {
   let i = 0
   RANKS.forEach((r, k) => { if (xp >= r.xp) i = k })
@@ -78,6 +84,22 @@ export const SAMPLE_REGISTER: RiskRow[] = [
 export interface Toast { id: number; text: string; kind: 'xp' | 'codex' | 'info' | 'streak' | 'freeze' }
 
 export type Experience = 'new' | 'it' | 'cyber'
+
+export interface ExamRecord {
+  attempts: number
+  best: number
+  total: number
+  lastScore: number
+  lastAt: number
+  /** first pass (ms), 0 = not passed yet */
+  passedAt: number
+  /** score and date of the first pass, shown on the certificate */
+  passScore: number
+  /** certificate reference, made on the first pass */
+  ref: string
+  /** name to print on the certificate (Pro), defaults to the player name */
+  certName: string
+}
 
 export interface StreakData {
   /** days (YYYY-MM-DD) covered by a streak freeze */
@@ -114,6 +136,9 @@ interface State {
   lastBackup: number
   /** founding-pass reveals already shown, and when the last one was (ms); stays on this device */
   founder: { shown: string[]; last: number }
+  exams: Record<string, ExamRecord>
+  /** which of the two character looks the player picked */
+  look: 'a' | 'b'
   // session
   screen: Screen
   panel: Panel
@@ -148,6 +173,9 @@ interface State {
   dismissMilestone: () => void
   markBackup: () => void
   markFounder: (reason: string) => void
+  recordExam: (id: string, title: string, score: number, total: number, passMark: number) => boolean
+  setCertName: (id: string, name: string) => void
+  setLook: (l: 'a' | 'b') => void
   resetAll: () => void
   importSave: (data: unknown) => boolean
 }
@@ -176,6 +204,8 @@ const initial = {
   streak: { frozen: [], claimed: [], checked: '' } as StreakData,
   lastBackup: 0,
   founder: { shown: [], last: 0 } as { shown: string[]; last: number },
+  exams: {} as Record<string, ExamRecord>,
+  look: 'a' as 'a' | 'b',
   settings: { sfx: 0.8, ambience: 0.45, muted: false, motion: 'system', textSize: 'standard', quality: 'auto' } as Settings,
 }
 
@@ -312,6 +342,33 @@ export const useGame = create<State>()(
       },
       dismissMilestone: () => set({ milestone: null }),
       markBackup: () => set({ lastBackup: Date.now() }),
+      recordExam: (id, title, score, total, passMark) => {
+        const prev = get().exams?.[id]
+        const passed = score >= passMark
+        const first = passed && !prev?.passedAt
+        const now = Date.now()
+        const ref = prev?.ref || (first ? `AT-${id.toUpperCase()}-${now.toString(36).toUpperCase().slice(-5)}-${Math.random().toString(36).slice(2, 6).toUpperCase()}` : '')
+        const rec: ExamRecord = {
+          attempts: (prev?.attempts ?? 0) + 1,
+          best: Math.max(prev?.best ?? 0, score),
+          total,
+          lastScore: score,
+          lastAt: now,
+          passedAt: prev?.passedAt || (passed ? now : 0),
+          passScore: prev?.passScore || (passed ? score : 0),
+          ref,
+          certName: prev?.certName || get().playerName,
+        }
+        set({ exams: { ...get().exams, [id]: rec } })
+        get().log(`${title}: ${score} of ${total}${passed ? ', passed' : ''}.`, passed ? 'rank' : 'system')
+        if (first) get().addXp(150)
+        return first
+      },
+      setLook: (l) => set({ look: l }),
+      setCertName: (id, name) => {
+        const rec = get().exams?.[id]
+        if (rec) set({ exams: { ...get().exams, [id]: { ...rec, certName: name.slice(0, 60) } } })
+      },
       markFounder: (reason) => {
         const f = get().founder ?? { shown: [], last: 0 }
         set({ founder: { shown: f.shown.includes(reason) ? f.shown : [...f.shown, reason], last: Date.now() } })
@@ -329,13 +386,13 @@ export const useGame = create<State>()(
       name: 'audit-trail-save-v1',
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<State>
-        return { ...current, ...p, streak: { ...initial.streak, ...(p.streak ?? {}) }, testedOut: p.testedOut ?? [], experience: p.experience ?? null, founder: { ...initial.founder, ...(p.founder ?? {}) } }
+        return { ...current, ...p, streak: { ...initial.streak, ...(p.streak ?? {}) }, testedOut: p.testedOut ?? [], experience: p.experience ?? null, founder: { ...initial.founder, ...(p.founder ?? {}) }, exams: p.exams ?? {}, look: p.look === 'b' ? 'b' : 'a' }
       },
       partialize: (s) => ({
         playerName: s.playerName, xp: s.xp, trust: s.trust, completed: s.completed, bossWins: s.bossWins,
         answered: s.answered, vault: s.vault, codex: s.codex, trail: s.trail, register: s.register, soa: s.soa,
         forgeUnlocked: s.forgeUnlocked, seenTips: s.seenTips, settings: s.settings, study: s.study,
-        experience: s.experience, testedOut: s.testedOut, streak: s.streak, lastBackup: s.lastBackup, founder: s.founder,
+        experience: s.experience, testedOut: s.testedOut, streak: s.streak, lastBackup: s.lastBackup, founder: s.founder, exams: s.exams, look: s.look,
       }),
     },
   ),

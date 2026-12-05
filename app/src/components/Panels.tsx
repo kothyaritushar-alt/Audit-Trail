@@ -4,7 +4,7 @@ import { TERMS } from '../content/glossary'
 import { SOURCES } from '../content/sources'
 import { LESSONS, WORLDS } from '../content/worlds'
 import type { QuestionBeat } from '../content/types'
-import { SAMPLE_REGISTER, rankFor, studyStats, useGame, type RiskRow, type SoaRow } from '../state/store'
+import { RANKS, SAMPLE_REGISTER, avatarSrc, rankFor, studyStats, useGame, type RiskRow, type SoaRow } from '../state/store'
 import { ANNEX_A, type AnnexControl, type Theme } from '../content/annexA'
 import { sound } from '../audio/sound'
 import QuestionCard from './QuestionCard'
@@ -403,7 +403,7 @@ export function Forge() {
 
 /* ---------------------------------------------------------------- Career */
 export function Career() {
-  const { xp, trust, completed, bossWins, open, codex, playerName } = useGame()
+  const { xp, trust, completed, bossWins, open, codex, playerName, look, setLook } = useGame()
   const r = rankFor(xp)
   const st = studyStats(useGame.getState().study, useGame.getState().streak)
   const badges = [
@@ -416,6 +416,7 @@ export function Career() {
     { name: 'Grid Runner', got: !!bossWins['b3-ato'], how: 'Win the authorization to operate' },
     { name: 'Floor 5 Cleared', got: WORLDS[4].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 5' },
     { name: 'Clock Beater', got: !!bossWins['b4-clock'], how: 'Beat the six-hour clock' },
+    { name: 'ISO/IEC 27001 Essentials', got: !!useGame.getState().exams?.iso27001?.passedAt, how: 'Pass the Floor 3 exam' },
     { name: 'First Hour', got: st.total >= 3600, how: 'Spend an hour learning' },
     { name: 'Five Hours', got: st.total >= 5 * 3600, how: 'Spend five hours learning' },
     { name: '3-Day Streak', got: st.best >= 3, how: 'Learn on three days in a row' },
@@ -426,7 +427,25 @@ export function Career() {
   return (
     <Modal title="Career file" onClose={() => open(null)}>
       <p className="drawer-intro">{playerName || 'You'} · {r.title} · {xp} XP · company trust {trust}</p>
-      <h3 className="h-md" style={{ margin: '0.4rem 0 0.6rem' }}>Your career ladder</h3>
+      <section className="char-card" aria-label="Your character">
+        <img className={`char-hero tier-${r.index}`} src={avatarSrc(look, r.index)} alt={`Your character as ${r.title}`} />
+        <div className="char-side">
+          <span className="meta">Your character</span>
+          <b className="char-title">{r.title}</b>
+          <p>{r.next ? `Earn ${r.next.xp - xp} more XP to become ${r.next.title}: new clothes, a new pose and a brighter projector.` : 'You reached the top of the tower.'}</p>
+          <div className="char-strip" aria-label="How your character changes">
+            {RANKS.map((k, i) => (
+              <span key={k.title} className={`char-step${i <= r.index ? ' is-got' : ''}${i === r.index ? ' is-now' : ''}`} title={i <= r.index ? k.title : `${k.title}: unlocks at ${k.xp} XP`}>
+                <img src={avatarSrc(look, i, 'face')} alt="" />
+              </span>
+            ))}
+          </div>
+          <div className="seg-ctl char-look" role="radiogroup" aria-label="Character look">
+            {(['a', 'b'] as const).map((l, k) => <button key={l} type="button" role="radio" aria-checked={look === l} className={look === l ? 'is-on' : ''} onClick={() => setLook(l)}>Look {k + 1}</button>)}
+          </div>
+        </div>
+      </section>
+      <h3 className="h-md" style={{ margin: '1.2rem 0 0.6rem' }}>Your career ladder</h3>
       <p className="meta" style={{ marginBottom: '0.7rem' }}>Earn XP to climb from intern to CISO. Tap a job to see what it does and what it pays in India and the United States.</p>
       <CareerLadder />
       <h3 className="h-md" style={{ margin: '1.4rem 0 0.6rem' }}>Streak rewards</h3>

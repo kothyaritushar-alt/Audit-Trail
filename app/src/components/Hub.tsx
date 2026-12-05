@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { LESSON_BY_ID, WORLDS } from '../content/worlds'
 import { BOSSES } from '../content/boss'
-import { isLessonUnlocked, isWorldUnlocked, nextUp, rankFor, useGame, worldProgress } from '../state/store'
+import { avatarSrc, isLessonUnlocked, isWorldUnlocked, nextUp, rankFor, useGame, worldProgress } from '../state/store'
 import { sound } from '../audio/sound'
 import { OFFER } from '../content/offer'
 import { BackupNudge, FounderPass, PathCard, StreakCard } from './Journey'
+import { EXAMS } from '../content/exams'
+import { examStatus } from './Exam'
 
 const Icon = {
   codex: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z" /><path d="M8 8h6M8 12h6" /></svg>,
@@ -15,7 +17,7 @@ const Icon = {
 }
 
 export function TopBar() {
-  const { xp, trust, open, vault, forgeUnlocked, go, founder } = useGame()
+  const { xp, trust, open, vault, forgeUnlocked, go, founder, look } = useGame()
   const [pass, setPass] = useState(false)
   const r = rankFor(xp)
   const due = Object.values(vault).filter((v) => v.due <= Date.now()).length
@@ -23,7 +25,7 @@ export function TopBar() {
     <nav className="topbar" aria-label="Game menu">
       <button type="button" className="brand" onClick={() => go({ name: 'title' })} aria-label="Audit Trail, back to title screen">Audit <b>Trail</b></button>
       <button type="button" className="rank-chip" onClick={() => open('career')} aria-label={`Career file: ${r.title}, ${xp} XP`} style={{ cursor: 'pointer', color: 'inherit' }}>
-        <span className="rank-badge">{r.index + 1}</span>
+        <span className={`rank-face tier-${r.index}`}><img src={avatarSrc(look, r.index, 'face')} alt="" /><i>{r.index + 1}</i></span>
         <span className="rank-text">
           <b>{r.title}</b>
           <span className="meta">{xp} XP{r.next ? ` · next: ${r.next.title}` : ''}</span>
@@ -50,7 +52,7 @@ export function TopBar() {
 }
 
 export function ShiftBoard({ selected, onSelect }: { selected: number | null; onSelect: (f: number | null) => void }) {
-  const { completed, bossWins, go, hoverFloor } = useGame()
+  const { completed, bossWins, go, hoverFloor, exams } = useGame()
   const nu = nextUp(completed, bossWins)
   const [expanded, setExpanded] = useState<number | null>(null)
   const openFloor = selected ?? expanded
@@ -83,6 +85,12 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
         )}
       </section>
 
+      {EXAMS.filter((e) => !exams?.[e.id]?.passedAt && examStatus(e, completed, bossWins).open).slice(0, 1).map((e) => (
+        <button key={e.id} type="button" className="exam-strip" onClick={() => { void sound.play('elevator', 0.6); go({ name: 'exam', id: e.id }) }}>
+          <span className="exam-strip-badge" aria-hidden="true">✦</span>
+          <span><b>Floor {e.floor} exam is open: {e.short}</b><span>{e.topics.reduce((a, t) => a + t.draw, 0)} questions · {e.minutes} min · pass at {e.passPct}% for your certificate</span></span>
+        </button>
+      ))}
       <BackupNudge />
       <StreakCard />
       <PathCard />
@@ -130,6 +138,17 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
                       </button>
                     </li>
                   )}
+                  {EXAMS.filter((e) => e.world === wi).map((e) => {
+                    const st = examStatus(e, completed, bossWins, exams?.[e.id])
+                    return (
+                      <li key={e.id}>
+                        <button type="button" className={`lesson-link is-exam${exams?.[e.id]?.passedAt ? ' is-passed' : ''}`} disabled={!st.open} onClick={() => { void sound.play('elevator', 0.6); go({ name: 'exam', id: e.id }) }}>
+                          <span>Exam: {e.short}</span>
+                          <span className={exams?.[e.id]?.passedAt ? 'done' : 'meta'}>{st.label}</span>
+                        </button>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
             </div>
