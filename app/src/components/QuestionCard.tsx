@@ -47,7 +47,7 @@ const TYPE_HINT: Record<Question['type'], string> = {
   rows: 'Pick one option on every row',
 }
 
-export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: string; onResult: (right: boolean) => void }) {
+export default function QuestionCard({ q, qid, onResult, pitch = 1 }: { q: Question; qid: string; onResult: (right: boolean) => void; pitch?: number }) {
   const [checked, setChecked] = useState(false)
   const [right, setRight] = useState(false)
   const [pick, setPick] = useState<number | null>(null)
@@ -99,7 +99,7 @@ export default function QuestionCard({ q, qid, onResult }: { q: Question; qid: s
     }
     setChecked(true)
     setRight(ok)
-    void sound.play(ok ? 'correct' : 'wrong')
+    void sound.play(ok ? 'correct' : 'wrong', 1, ok ? pitch : 1)
     onResult(ok)
   }
 

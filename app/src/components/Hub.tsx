@@ -4,7 +4,7 @@ import { BOSSES } from '../content/boss'
 import { isLessonUnlocked, isWorldUnlocked, nextUp, rankFor, useGame, worldProgress } from '../state/store'
 import { sound } from '../audio/sound'
 import { OFFER } from '../content/offer'
-import { ShiftLog } from './ShiftClock'
+import { BackupNudge, FounderPass, PathCard, StreakCard } from './Journey'
 
 const Icon = {
   codex: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z" /><path d="M8 8h6M8 12h6" /></svg>,
@@ -15,7 +15,8 @@ const Icon = {
 }
 
 export function TopBar() {
-  const { xp, trust, open, vault, forgeUnlocked, go } = useGame()
+  const { xp, trust, open, vault, forgeUnlocked, go, founder } = useGame()
+  const [pass, setPass] = useState(false)
   const r = rankFor(xp)
   const due = Object.values(vault).filter((v) => v.due <= Date.now()).length
   return (
@@ -33,11 +34,17 @@ export function TopBar() {
         <span className="label-hide">Company trust</span> <b>{trust}</b>
       </span>
       <span className="spacer" />
+      {(founder?.shown.length ?? 0) > 0 && (
+        <button type="button" className="founder-chip" onClick={() => setPass(true)} aria-label={`Founding member pass, ${OFFER.seats} seats`}>
+          <span className="fc-dot" aria-hidden="true" />Founding pass
+        </button>
+      )}
       <button type="button" className="icon-btn" aria-label="Codex" title="Codex" onClick={() => open('codex')}>{Icon.codex}<span className="label-hide">Codex</span></button>
       <button type="button" className="icon-btn" aria-label={due > 0 ? `Memory Vault, ${due} due` : 'Memory Vault'} title="Memory Vault" onClick={() => open('vault')}>{Icon.vault}<span className="label-hide">Memory Vault</span>{due > 0 && <span className="count">{due}</span>}</button>
       <button type="button" className="icon-btn" aria-label="Audit trail" title="Audit trail" onClick={() => open('trail')}>{Icon.trail}<span className="label-hide">Audit trail</span></button>
       {forgeUnlocked && <button type="button" className="icon-btn" aria-label="Portfolio Forge" title="Portfolio Forge" onClick={() => open('forge')}>{Icon.forge}<span className="label-hide">Portfolio Forge</span></button>}
       <button type="button" className="icon-btn" onClick={() => open('settings')} aria-label="Settings">{Icon.settings}</button>
+      {pass && <FounderPass reason="manual" onClose={() => setPass(false)} />}
     </nav>
   )
 }
@@ -76,12 +83,14 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
         )}
       </section>
 
-      <ShiftLog />
+      <BackupNudge />
+      <StreakCard />
+      <PathCard />
 
       <section className="floors" aria-label="Tower floors">
         <h3>Tower floors · tap a floor to see its lessons</h3>
         <a className="founder-strip" href={OFFER.url}>
-          <b>Floors 6 to 13 are being built.</b>
+          <b>Floors 6 to 13 are on the way.</b>
           <span>Founding members fund them and play them first.</span>
         </a>
         {WORLDS.map((w, wi) => {

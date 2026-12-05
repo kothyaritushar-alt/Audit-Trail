@@ -1,17 +1,26 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { TERMS } from '../content/glossary'
 import { SOURCES } from '../content/sources'
 import { LESSONS, WORLDS } from '../content/worlds'
 import type { QuestionBeat } from '../content/types'
-import { RANKS, SAMPLE_REGISTER, rankFor, studyStats, useGame, type RiskRow, type SoaRow } from '../state/store'
+import { SAMPLE_REGISTER, rankFor, studyStats, useGame, type RiskRow, type SoaRow } from '../state/store'
 import { ANNEX_A, type AnnexControl, type Theme } from '../content/annexA'
 import { sound } from '../audio/sound'
 import QuestionCard from './QuestionCard'
 import { heatColor } from './ConceptVisual'
 import ConceptSheet, { printSheet } from './ConceptSheet'
+import { BackupSection, CareerLadder, StreakRewards } from './Journey'
+
+function usePanelSound() {
+  useEffect(() => {
+    void sound.play('panel-open', 0.7)
+    return () => { void sound.play('panel-close', 0.6) }
+  }, [])
+}
 
 function Drawer({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  usePanelSound()
   return (
     <>
       <div className="scrim" onClick={onClose} />
@@ -27,6 +36,7 @@ function Drawer({ title, onClose, children }: { title: string; onClose: () => vo
 }
 
 function Modal({ title, onClose, wide, top, children }: { title: string; onClose: () => void; wide?: boolean; top?: boolean; children: ReactNode }) {
+  usePanelSound()
   return (
     <>
       <div className={`scrim${top ? ' is-top' : ''}`} onClick={onClose} />
@@ -395,7 +405,7 @@ export function Forge() {
 export function Career() {
   const { xp, trust, completed, bossWins, open, codex, playerName } = useGame()
   const r = rankFor(xp)
-  const st = studyStats(useGame.getState().study)
+  const st = studyStats(useGame.getState().study, useGame.getState().streak)
   const badges = [
     { name: 'First Shift', got: !!completed['w0-l1'], how: 'Finish your first lesson' },
     { name: 'Floor 1 Cleared', got: WORLDS[0].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 1' },
@@ -416,20 +426,17 @@ export function Career() {
   return (
     <Modal title="Career file" onClose={() => open(null)}>
       <p className="drawer-intro">{playerName || 'You'} · {r.title} · {xp} XP · company trust {trust}</p>
-      <ol className="ranks">
-        {RANKS.map((k, i) => (
-          <li key={k.title} className={i === r.index ? 'is-now' : i > r.index ? 'is-future' : ''}>
-            <span className="lvl">{i + 1}</span>
-            <b>{k.title}</b>
-            <span className="meta">{k.xp} XP</span>
-          </li>
-        ))}
-      </ol>
-      <h3 className="h-md" style={{ margin: '1.2rem 0 0.6rem' }}>Badges</h3>
+      <h3 className="h-md" style={{ margin: '0.4rem 0 0.6rem' }}>Your career ladder</h3>
+      <p className="meta" style={{ marginBottom: '0.7rem' }}>Earn XP to climb from intern to CISO. Tap a job to see what it does and what it pays in India and the United States.</p>
+      <CareerLadder />
+      <h3 className="h-md" style={{ margin: '1.4rem 0 0.6rem' }}>Streak rewards</h3>
+      <p className="meta" style={{ marginBottom: '0.7rem' }}>10 minutes of learning in a day keeps your streak going. Best streak: {st.best} {st.best === 1 ? 'day' : 'days'}.</p>
+      <StreakRewards />
+      <h3 className="h-md" style={{ margin: '1.4rem 0 0.6rem' }}>Badges</h3>
       <div className="badges">
         {badges.map((b) => <span key={b.name} className={`badge${b.got ? '' : ' is-locked'}`} title={b.how}>{b.got ? '★ ' : ''}{b.name}{b.got ? '' : ` · ${b.how}`}</span>)}
       </div>
-      <p className="meta" style={{ marginTop: '1.2rem' }}>XP: 20 for a right first answer, 5 for a try, 50 for finishing a lesson, 200 for a boss, 10 per Memory Vault review.</p>
+      <p className="meta" style={{ marginTop: '1.2rem' }}>XP: 20 for a right first answer, 5 for a try, 50 for finishing a lesson, 200 for a boss, 10 per Memory Vault review, plus streak rewards.</p>
     </Modal>
   )
 }
@@ -438,22 +445,6 @@ export function Career() {
 export function SettingsPanel() {
   const { settings, setSettings, open, resetAll } = useGame()
   const [confirm, setConfirm] = useState(false)
-  const fileRef = useRef<HTMLInputElement>(null)
-  const exportSave = () => {
-    const raw = localStorage.getItem('audit-trail-save-v1') ?? '{}'
-    download('audit-trail-save.json', raw, 'application/json')
-  }
-  const importSave = (f: File) => {
-    f.text().then((txt) => {
-      try {
-        const parsed = JSON.parse(txt)
-        const ok = useGame.getState().importSave(parsed.state ?? parsed)
-        useGame.getState().toast(ok ? 'Progress imported' : 'That file isn’t an Audit Trail save')
-      } catch {
-        useGame.getState().toast('That file isn’t an Audit Trail save')
-      }
-    })
-  }
   const Seg = <T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) => (
     <div className="seg-ctl" role="radiogroup" aria-label={label}>
       {options.map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={value === v} className={value === v ? 'is-on' : ''} onClick={() => onChange(v)}>{l}</button>)}
@@ -468,13 +459,7 @@ export function SettingsPanel() {
       <div className="setting-row"><div><b>Motion</b><p>Reduce animation if motion makes you uncomfortable.</p></div><Seg label="Motion" value={settings.motion} options={[['system', 'Follow device'], ['reduce', 'Reduce'], ['full', 'Full']]} onChange={(v) => setSettings({ motion: v })} /></div>
       <div className="setting-row"><div><b>Text size</b></div><Seg label="Text size" value={settings.textSize} options={[['standard', 'Standard'], ['large', 'Large']]} onChange={(v) => setSettings({ textSize: v })} /></div>
       <div className="setting-row"><div><b>3D quality</b><p>Lower it if the tower feels slow on your device.</p></div><Seg label="3D quality" value={quality} options={[['auto', 'Auto'], ['high', 'High'], ['low', 'Low']]} onChange={(v) => setSettings({ quality: v })} /></div>
-      <div className="setting-row"><div><b>Your progress</b><p>Saved in this browser only. Export it to move to another device.</p></div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button className="btn btn-ghost" onClick={exportSave}>Export</button>
-          <button className="btn btn-ghost" onClick={() => fileRef.current?.click()}>Import</button>
-          <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importSave(f) }} />
-        </div>
-      </div>
+      <BackupSection />
       <div className="setting-row"><div><b>Start over</b><p>Deletes all progress in this browser.</p></div>
         {confirm
           ? <div style={{ display: 'flex', gap: '0.5rem' }}><button className="btn btn-ghost" onClick={() => setConfirm(false)}>Keep it</button><button className="btn btn-primary" onClick={() => { localStorage.removeItem('audit-trail-save-v1'); resetAll() }}>Delete progress</button></div>

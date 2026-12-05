@@ -2,6 +2,7 @@ import { BOSSES } from '../content/boss'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { LESSON_BY_ID, WORLDS } from '../content/worlds'
+import { CAREERS } from '../content/careers'
 
 export type Screen =
   | { name: 'title' }
@@ -58,14 +59,7 @@ export interface Settings {
   quality: 'auto' | 'high' | 'low'
 }
 
-export const RANKS = [
-  { title: 'Intern', xp: 0 },
-  { title: 'GRC Analyst', xp: 300 },
-  { title: 'Senior Analyst', xp: 900 },
-  { title: 'Lead Auditor', xp: 2000 },
-  { title: 'GRC Manager', xp: 3500 },
-  { title: 'CISO', xp: 5500 },
-]
+export const RANKS = CAREERS.map((c) => ({ title: c.title, xp: c.xp }))
 
 export function rankFor(xp: number) {
   let i = 0
@@ -81,7 +75,18 @@ export const SAMPLE_REGISTER: RiskRow[] = [
   { id: 'R-03', risk: 'A data-centre power failure (threat) takes the payout service (asset) offline because it runs in a single data centre (vulnerability), so merchants can’t be paid at peak hours (impact).', category: 'Availability', likelihood: 2, impact: 3, response: 'Mitigate', plan: 'Move the payout service to the hosting provider’s multi-zone setup and test failover every quarter.', owner: 'Head of Infrastructure', status: 'Open' },
 ]
 
-export interface Toast { id: number; text: string; kind: 'xp' | 'codex' | 'info' }
+export interface Toast { id: number; text: string; kind: 'xp' | 'codex' | 'info' | 'streak' | 'freeze' }
+
+export type Experience = 'new' | 'it' | 'cyber'
+
+export interface StreakData {
+  /** days (YYYY-MM-DD) covered by a streak freeze */
+  frozen: string[]
+  /** streak milestones already rewarded */
+  claimed: number[]
+  /** last day the freeze check ran */
+  checked: string
+}
 
 interface State {
   // persisted
@@ -101,12 +106,21 @@ interface State {
   settings: Settings
   /** seconds of active learning, per local day (YYYY-MM-DD) and per lesson; stays on this device */
   study: { days: Record<string, number>; lessons: Record<string, number> }
+  experience: Experience | null
+  /** floors passed with a placement check (world indexes) */
+  testedOut: number[]
+  streak: StreakData
+  /** when the player last saved a backup (ms), 0 = never */
+  lastBackup: number
+  /** founding-pass reveals already shown, and when the last one was (ms); stays on this device */
+  founder: { shown: string[]; last: number }
   // session
   screen: Screen
   panel: Panel
   toasts: Toast[]
   rankUp: string | null
   hoverFloor: number | null
+  milestone: number | null
   // actions
   setName: (n: string) => void
   go: (s: Screen) => void
@@ -128,6 +142,12 @@ interface State {
   setSettings: (s: Partial<Settings>) => void
   setHoverFloor: (f: number | null) => void
   addStudy: (lessonId: string, seconds: number) => void
+  setExperience: (e: Experience) => void
+  passPlacement: (world: number) => void
+  checkStreak: () => void
+  dismissMilestone: () => void
+  markBackup: () => void
+  markFounder: (reason: string) => void
   resetAll: () => void
   importSave: (data: unknown) => boolean
 }
@@ -151,6 +171,11 @@ const initial = {
   forgeUnlocked: false,
   seenTips: [] as string[],
   study: { days: {}, lessons: {} } as { days: Record<string, number>; lessons: Record<string, number> },
+  experience: null as Experience | null,
+  testedOut: [] as number[],
+  streak: { frozen: [], claimed: [], checked: '' } as StreakData,
+  lastBackup: 0,
+  founder: { shown: [], last: 0 } as { shown: string[]; last: number },
   settings: { sfx: 0.8, ambience: 0.45, muted: false, motion: 'system', textSize: 'standard', quality: 'auto' } as Settings,
 }
 
@@ -163,6 +188,7 @@ export const useGame = create<State>()(
       toasts: [],
       rankUp: null,
       hoverFloor: null,
+      milestone: null,
 
       setName: (n) => set({ playerName: n.trim().slice(0, 24) }),
       go: (s) => set({ screen: s, panel: null }),
@@ -248,26 +274,68 @@ export const useGame = create<State>()(
       addStudy: (lessonId, seconds) => {
         const st = get().study ?? { days: {}, lessons: {} }
         const day = dayKey()
-        set({ study: {
-          days: { ...st.days, [day]: (st.days[day] ?? 0) + seconds },
+        const before = st.days[day] ?? 0
+        const study = {
+          days: { ...st.days, [day]: before + seconds },
           lessons: { ...st.lessons, [lessonId]: (st.lessons[lessonId] ?? 0) + seconds },
-        } })
+        }
+        set({ study })
+        if (before < GOAL_SECONDS && before + seconds >= GOAL_SECONDS) {
+          const stats = studyStats(study, get().streak)
+          get().toast(stats.streak > 1 ? `Today’s 10 minutes done · ${stats.streak}-day streak` : 'Today’s 10 minutes done · streak started', 'streak')
+          get().log(`Daily goal met: ${stats.streak}-day streak.`, 'system')
+          const m = MILESTONES.find((x) => x.days === stats.streak)
+          const sd = get().streak
+          if (m && !sd.claimed.includes(m.days)) {
+            set({ streak: { ...sd, claimed: [...sd.claimed, m.days] }, milestone: m.days })
+            get().log(`Streak reward: ${m.name} (${m.days} days).`, 'rank')
+            get().addXp(m.xp)
+          }
+        }
+      },
+      setExperience: (e) => set({ experience: e }),
+      passPlacement: (world) => {
+        if (get().testedOut.includes(world)) return
+        set({ testedOut: [...get().testedOut, world] })
+        get().log(`Passed the placement check for Floor ${WORLDS[world].floor}. Floor ${WORLDS[world + 1]?.floor ?? ''} is open.`, 'system')
+      },
+      checkStreak: () => {
+        const today = dayKey()
+        const sd = get().streak ?? { frozen: [], claimed: [], checked: '' }
+        if (sd.checked === today) return
+        const used = freezeGap(get().study, sd, new Date())
+        set({ streak: { ...sd, frozen: [...sd.frozen, ...used], checked: today } })
+        if (used.length) {
+          get().toast(used.length === 1 ? 'A streak freeze covered the day you missed' : `${used.length} streak freezes covered the days you missed`, 'freeze')
+          get().log(`Streak freeze used for ${used.join(', ')}.`, 'system')
+        }
+      },
+      dismissMilestone: () => set({ milestone: null }),
+      markBackup: () => set({ lastBackup: Date.now() }),
+      markFounder: (reason) => {
+        const f = get().founder ?? { shown: [], last: 0 }
+        set({ founder: { shown: f.shown.includes(reason) ? f.shown : [...f.shown, reason], last: Date.now() } })
       },
       resetAll: () => set({ ...initial, register: SAMPLE_REGISTER, soa: SAMPLE_SOA, screen: { name: 'title' }, panel: null }),
       importSave: (data) => {
         if (!data || typeof data !== 'object') return false
         const d = data as Partial<typeof initial>
         if (typeof d.xp !== 'number' || !d.completed) return false
-        set({ ...initial, ...d, settings: { ...initial.settings, ...(d.settings ?? {}) } })
+        set({ ...initial, ...d, settings: { ...initial.settings, ...(d.settings ?? {}) }, streak: { ...initial.streak, ...(d.streak ?? {}), checked: '' } })
         return true
       },
     }),
     {
       name: 'audit-trail-save-v1',
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<State>
+        return { ...current, ...p, streak: { ...initial.streak, ...(p.streak ?? {}) }, testedOut: p.testedOut ?? [], experience: p.experience ?? null, founder: { ...initial.founder, ...(p.founder ?? {}) } }
+      },
       partialize: (s) => ({
         playerName: s.playerName, xp: s.xp, trust: s.trust, completed: s.completed, bossWins: s.bossWins,
         answered: s.answered, vault: s.vault, codex: s.codex, trail: s.trail, register: s.register, soa: s.soa,
         forgeUnlocked: s.forgeUnlocked, seenTips: s.seenTips, settings: s.settings, study: s.study,
+        experience: s.experience, testedOut: s.testedOut, streak: s.streak, lastBackup: s.lastBackup, founder: s.founder,
       }),
     },
   ),
@@ -286,6 +354,7 @@ export function worldProgress(worldIndex: number, completed: Record<string, unkn
 export function isWorldUnlocked(worldIndex: number, completed: Record<string, unknown>, bossWins: Record<string, unknown>) {
   if (!WORLDS[worldIndex]?.open) return false
   if (worldIndex === 0) return true
+  if (useGame.getState().testedOut?.includes(worldIndex - 1)) return true
   return worldProgress(worldIndex - 1, completed, bossWins).complete
 }
 
@@ -300,9 +369,11 @@ export function nextUp(completed: Record<string, unknown>, bossWins: Record<stri
   | { kind: 'lesson'; id: string; world: number }
   | { kind: 'boss'; id: string; world: number }
   | { kind: 'done' } {
+  const skipped = useGame.getState().testedOut ?? []
   for (let w = 0; w < WORLDS.length; w++) {
     const world = WORLDS[w]
     if (!world.open) break
+    if (skipped.includes(w) && !world.lessons.some((id) => completed[id])) continue
     for (const id of world.lessons) if (!completed[id]) return { kind: 'lesson', id, world: w }
     if (world.boss && !bossWins[world.boss]) return { kind: 'boss', id: world.boss, world: w }
   }
@@ -320,33 +391,110 @@ export function dayKey(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
-/** A day counts towards a streak once it has at least a minute of active learning. */
-const COUNTS = 60
+/* ------------------------------------------------------------ streak rules
+   A streak day needs 10 minutes of active learning. Days before RULE_START keep the old
+   one-minute rule so nobody loses a streak they earned under it. Five freezes a month cover
+   missed days automatically; a frozen day keeps the streak alive but doesn't add to it. */
+export const GOAL_SECONDS = 600
+export const RULE_START = '2026-12-05'
+const OLD_GOAL = 60
+export const FREEZES_PER_MONTH = 5
 
-export function studyStats(study: { days: Record<string, number> } | undefined, now = new Date()) {
+export const MILESTONES = [
+  { days: 7, name: 'Week One', xp: 30 },
+  { days: 15, name: 'Fortnight Focus', xp: 50 },
+  { days: 30, name: 'Monthly Habit', xp: 100 },
+  { days: 50, name: 'Fifty Strong', xp: 150 },
+  { days: 90, name: 'Quarter Committed', xp: 250 },
+  { days: 150, name: 'Unstoppable', xp: 400 },
+  { days: 200, name: 'Double Century', xp: 500 },
+  { days: 250, name: 'Iron Habit', xp: 600 },
+  { days: 300, name: 'Three Hundred', xp: 700 },
+  { days: 365, name: 'A Year of GRC', xp: 1000 },
+  { days: 500, name: 'Five Hundred', xp: 1200 },
+  { days: 730, name: 'Two Years Strong', xp: 1500 },
+  { days: 1000, name: 'Thousand-Day Legend', xp: 2000 },
+]
+
+/** Flame colour tier by current streak. */
+export function flameTier(streak: number) {
+  return streak >= 365 ? 'gold' : streak >= 90 ? 'violet' : streak >= 30 ? 'blue' : streak >= 7 ? 'amber' : 'ember'
+}
+
+function parseDay(k: string) {
+  const [y, m, d] = k.split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+function shift(d: Date, n: number) { const x = new Date(d); x.setDate(x.getDate() + n); return x }
+
+export function dayCounts(k: string, seconds: number) {
+  return seconds >= (k < RULE_START ? OLD_GOAL : GOAL_SECONDS)
+}
+
+type StudyLike = { days: Record<string, number> } | undefined
+type StreakLike = Pick<StreakData, 'frozen'> | undefined
+
+/** Days that a missed-day gap would need frozen right now, if every one of them can be. */
+export function freezeGap(study: StudyLike, sd: StreakLike, now = new Date()): string[] {
   const days = study?.days ?? {}
+  const frozen = new Set(sd?.frozen ?? [])
+  const on = (k: string) => dayCounts(k, days[k] ?? 0) || frozen.has(k)
+  const gap: string[] = []
+  let cur = shift(now, -1)
+  for (let i = 0; i < 40; i++) {
+    const k = dayKey(cur)
+    if (on(k)) break
+    gap.unshift(k)
+    cur = shift(cur, -1)
+    if (i === 39) return []          // no streak to protect
+  }
+  if (!gap.length) return []
+  // a streak must exist right before the gap
+  const before = dayKey(shift(parseDay(gap[0]), -1))
+  if (!dayCounts(before, days[before] ?? 0) && !frozen.has(before)) return []
+  const usedBy = (month: string) => [...frozen].filter((k) => k.startsWith(month)).length
+  const need: Record<string, number> = {}
+  for (const k of gap) need[k.slice(0, 7)] = (need[k.slice(0, 7)] ?? 0) + 1
+  for (const [month, n] of Object.entries(need)) if (usedBy(month) + n > FREEZES_PER_MONTH) return []
+  return gap
+}
+
+export function studyStats(study: StudyLike, sd?: StreakLike, now = new Date()) {
+  const days = study?.days ?? {}
+  const frozen = new Set(sd?.frozen ?? [])
   const total = Object.values(days).reduce((a, b) => a + b, 0)
-  const today = days[dayKey(now)] ?? 0
-  // last 7 days, oldest first
+  const todayKey = dayKey(now)
+  const today = days[todayKey] ?? 0
   const week = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(now); d.setDate(now.getDate() - (6 - i))
-    return { key: dayKey(d), label: d.toLocaleDateString('en-IN', { weekday: 'narrow' }), seconds: days[dayKey(d)] ?? 0 }
+    const d = shift(now, -(6 - i))
+    const key = dayKey(d)
+    return { key, label: d.toLocaleDateString('en-IN', { weekday: 'narrow' }), seconds: days[key] ?? 0, frozen: frozen.has(key), counts: dayCounts(key, days[key] ?? 0) }
   })
-  // current streak: counts today if learned today, otherwise ends yesterday
+  const active = (k: string) => dayCounts(k, days[k] ?? 0)
+  // current streak: today counts once the goal is met; until then the streak runs to yesterday
   let streak = 0
-  const cur = new Date(now)
-  if ((days[dayKey(cur)] ?? 0) < COUNTS) cur.setDate(cur.getDate() - 1)
-  while ((days[dayKey(cur)] ?? 0) >= COUNTS) { streak++; cur.setDate(cur.getDate() - 1) }
-  // longest streak ever
-  const keys = Object.keys(days).filter((k) => days[k] >= COUNTS).sort()
+  let cur = active(todayKey) ? new Date(now) : shift(now, -1)
+  for (let i = 0; i < 4000; i++) {
+    const k = dayKey(cur)
+    if (active(k)) streak++
+    else if (!frozen.has(k)) break
+    cur = shift(cur, -1)
+  }
+  // longest streak ever (frozen days bridge gaps but don't add)
+  const keys = [...new Set([...Object.keys(days).filter(active), ...frozen])].sort()
   let best = 0, run = 0, prev: Date | null = null
   for (const k of keys) {
-    const [y, m, dd] = k.split('-').map(Number)
-    const d = new Date(y, m - 1, dd)
-    run = prev && Math.round((d.getTime() - prev.getTime()) / DAY) === 1 ? run + 1 : 1
+    const d = parseDay(k)
+    const linked = prev && Math.round((d.getTime() - prev.getTime()) / DAY) === 1
+    run = (linked ? run : 0) + (active(k) ? 1 : 0)
     best = Math.max(best, run); prev = d
   }
-  return { total, today, week, streak, best }
+  best = Math.max(best, streak)
+  const month = todayKey.slice(0, 7)
+  const freezesLeft = Math.max(0, FREEZES_PER_MONTH - [...frozen].filter((k) => k.startsWith(month)).length)
+  const goal = todayKey < RULE_START ? OLD_GOAL : GOAL_SECONDS
+  const next = MILESTONES.find((m) => m.days > streak) ?? null
+  return { total, today, week, streak, best, freezesLeft, goal, goalDone: today >= goal, next }
 }
 
 export function fmtDuration(seconds: number) {

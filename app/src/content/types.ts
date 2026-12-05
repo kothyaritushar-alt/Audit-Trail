@@ -3,6 +3,7 @@ export type SpeakerId = 'meera' | 'kabir' | 'aria' | 'farah' | 'ruth' | 'you' | 
 export type SfxId =
   | 'ui-click' | 'ui-select' | 'correct' | 'wrong' | 'xp' | 'rank-up' | 'stamp' | 'paper'
   | 'message' | 'alarm' | 'elevator' | 'typing' | 'boss-hit' | 'unlock'
+  | 'ui-hover' | 'panel-open' | 'panel-close' | 'streak' | 'reward' | 'freeze' | 'blip' | 'save'
 
 export type AmbienceId = 'amb-night' | 'amb-tension' | 'amb-office' | 'amb-clock'
 

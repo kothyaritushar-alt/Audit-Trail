@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { LESSON_BY_ID, WORLDS } from '../content/worlds'
 import { CHARACTERS } from '../content/characters'
 import { TERM_BY_ID } from '../content/glossary'
-import type { Beat, ChoiceBeat, ConceptBeat, RecapBeat, SceneBeat } from '../content/types'
+import type { Beat, ChoiceBeat, ConceptBeat, RecapBeat, SceneBeat, SpeakerId } from '../content/types'
 import { fill, useGame } from '../state/store'
 import { sound } from '../audio/sound'
 import Portrait from './Portrait'
@@ -16,7 +16,10 @@ import ConceptSheet, { printSheet } from './ConceptSheet'
 import { FLOWS } from '../content/flows'
 import { ClockOut, ShiftClock } from './ShiftClock'
 
-function useTypewriter(text: string, instant: boolean) {
+/** Pitch of each speaker's dialogue blip (1 = as recorded); the narrator has none. */
+const VOICE: Partial<Record<SpeakerId, number>> = { meera: 1, kabir: 0.82, aria: 1.18, farah: 1.08, ruth: 0.92, you: 1.04 }
+
+function useTypewriter(text: string, instant: boolean, voice?: number) {
   const [n, setN] = useState(instant ? text.length : 0)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
   useEffect(() => {
@@ -24,13 +27,15 @@ function useTypewriter(text: string, instant: boolean) {
     if (instant) { setN(text.length); return }
     setN(0)
     let i = 0
+    let tick = 0
     timer.current = setInterval(() => {
       i = Math.min(text.length, i + 3)
       setN(i)
+      if (voice && tick++ % 3 === 0 && i < text.length && text[i] !== ' ') void sound.play('blip', 0.22, voice * (0.96 + Math.random() * 0.08))
       if (i >= text.length && timer.current) clearInterval(timer.current)
     }, 22)
     return () => { if (timer.current) clearInterval(timer.current) }
-  }, [text, instant])
+  }, [text, instant, voice])
   const finish = () => {
     if (timer.current) clearInterval(timer.current)
     setN(text.length)
@@ -149,7 +154,7 @@ function RecapView({ lessonId, correct, total }: { beat: RecapBeat; lessonId: st
 
 export default function LessonPlayer({ id }: { id: string }) {
   const lesson = LESSON_BY_ID[id]
-  const { playerName, go, unlockTerms, recordAnswer, addTrust, log, completeLesson } = useGame()
+  const { playerName, go, unlockTerms, recordAnswer, addTrust, log, completeLesson, toast } = useGame()
   const [bi, setBi] = useState(0)
   const [line, setLine] = useState(0)
   const [answered, setAnswered] = useState<Record<string, boolean>>({})
@@ -161,7 +166,9 @@ export default function LessonPlayer({ id }: { id: string }) {
 
   const beat: Beat | undefined = lesson?.beats[bi]
   const lineText = beat?.kind === 'scene' ? fill(beat.lines[line]?.text ?? '', playerName) : ''
-  const typer = useTypewriter(lineText, reduce)
+  const who = beat?.kind === 'scene' ? beat.lines[line]?.who : undefined
+  const typer = useTypewriter(lineText, reduce, who ? VOICE[who] : undefined)
+  const [combo, setCombo] = useState(0)
   const questionBeats = lesson ? lesson.beats.filter((b) => b.kind === 'question') : []
   const correct = Object.values(answered).filter(Boolean).length
 
@@ -249,7 +256,13 @@ export default function LessonPlayer({ id }: { id: string }) {
         {beat.kind === 'concept' && <ConceptView beat={beat} />}
         {beat.kind === 'question' && (
           <div className="col">
-            <QuestionCard key={beat.id} q={beat.q} qid={beat.id} onResult={(ok) => { setAnswered({ ...answered, [beat.id]: ok }); recordAnswer(beat.id, ok) }} />
+            <QuestionCard key={beat.id} q={beat.q} qid={beat.id} pitch={1 + Math.min(combo, 5) * 0.04}
+              onResult={(ok) => {
+                setAnswered({ ...answered, [beat.id]: ok }); recordAnswer(beat.id, ok)
+                const next = ok ? combo + 1 : 0
+                setCombo(next)
+                if (next === 3 || next === 5) toast(`${next} right in a row`, 'xp')
+              }} />
           </div>
         )}
         {beat.kind === 'choice' && (

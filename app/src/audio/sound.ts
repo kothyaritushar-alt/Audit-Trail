@@ -58,12 +58,14 @@ class SoundEngine {
 
   preload(ids: string[]) { ids.forEach((i) => void this.load(i)) }
 
-  async play(id: SfxId, gain = 1) {
+  /** rate > 1 plays higher and faster (used for answer combos and character voices). */
+  async play(id: SfxId, gain = 1, rate = 1) {
     if (!this.ctx || !this.sfxGain || this.vol.muted) return
     const buf = await this.load(id)
     if (!buf || !this.ctx || !this.sfxGain) return
     const src = this.ctx.createBufferSource()
     src.buffer = buf
+    if (rate !== 1) src.playbackRate.value = rate
     const g = this.ctx.createGain()
     g.gain.value = gain
     src.connect(g).connect(this.sfxGain)
@@ -97,3 +99,23 @@ class SoundEngine {
 }
 
 export const sound = new SoundEngine()
+
+/* A soft tick when a mouse pointer moves onto something you can press, the way game menus
+   do. Only on devices with a real hover (not touch), and never more than every 70 ms. */
+const HOVERABLE = '.btn, .icon-btn, .floor-item, .lesson-link, .opt, .rank-chip, .exp-card, .tab, .chip'
+export function installHoverSounds() {
+  if (!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return () => {}
+  let last = 0
+  let lastEl: Element | null = null
+  const onOver = (e: PointerEvent) => {
+    const el = (e.target as Element | null)?.closest?.(HOVERABLE)
+    if (!el || el === lastEl || (el as HTMLButtonElement).disabled) { if (!el) lastEl = null; return }
+    lastEl = el
+    const now = performance.now()
+    if (now - last < 70) return
+    last = now
+    void sound.play('ui-hover', 0.35)
+  }
+  document.addEventListener('pointerover', onOver)
+  return () => document.removeEventListener('pointerover', onOver)
+}

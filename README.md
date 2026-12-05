@@ -43,9 +43,12 @@ Most GRC courses are slides and acronyms. Audit Trail teaches the same material 
 - **Codex:** every term you learn, in plain words with the official wording and source.
 - **Memory Vault:** questions you miss come back on a spaced-repetition schedule (Leitner system).
 - **Portfolio Forge:** build your own risk register and a Statement of Applicability covering all 93 ISO/IEC 27001:2022 Annex A controls, and export them as Markdown for your GitHub, or CSV for Excel and Google Sheets.
-- **Ranks and badges:** Intern → GRC Analyst → Senior Analyst → Lead Auditor → GRC Manager → CISO.
+- **Start where you are:** pick New to tech, Working in IT, or In cyber and moving to GRC. Already know the basics? Pass the Floor 1 placement check (7 of 8) and start on Floor 2.
+- **Career ladder:** GRC Intern → GRC Analyst → GRC Consultant → GRC Manager → Director of Information Security → CISO. Each job shows what it does and its market pay in India and the US, with the source and date (see [VERIFICATION.md](docs/VERIFICATION.md)).
+- **Daily streak:** 10 minutes of learning keeps it going, five free streak freezes a month, rewards from 7 to 1,000 days, and a one-tap daily reminder for Google Calendar, Apple Calendar or Outlook.
+- **Backup codes:** copy your progress as a code or a file and restore it on another device. Nothing is uploaded.
 - **Novaterra Tower in 3D:** modelled in Blender, rendered live in the browser with rain, reflections and floors that light up as you clear them.
-- **Original sound design:** rain on glass, building hum, stamps, chimes, a boardroom tension loop, and a ticking countdown clock for the certification siege and the incident war room.
+- **Original sound design:** rain on glass, building hum, stamps, chimes, a boardroom tension loop, a ticking countdown clock for the certification siege and the incident war room, a voice blip for each character, rising chimes for answers in a row, and sounds for streaks and rewards. Every sound is synthesised in code (`tools/sound/synth.py`).
 - **Accessible:** keyboard friendly, reduced-motion option, large-text option, adjustable or mutable sound, low-power 3D mode, works on phones.
 
 | | |

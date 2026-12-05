@@ -1,13 +1,14 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { WORLDS } from './content/worlds'
 import { isWorldUnlocked, rankFor, useGame, worldProgress } from './state/store'
-import { sound } from './audio/sound'
+import { installHoverSounds, sound } from './audio/sound'
 import type { FloorState } from './three/Tower3D'
 import TitleScreen from './components/TitleScreen'
 import { Coach, ShiftBoard, TopBar } from './components/Hub'
 import LessonPlayer from './components/LessonPlayer'
 import BossBattle from './components/BossBattle'
 import { Career, Codex, Forge, SettingsPanel, Trail, Vault } from './components/Panels'
+import { FounderMoment, MilestoneReward, PayLines } from './components/Journey'
 
 const Tower3D = lazy(() => import('./three/Tower3D'))
 
@@ -25,6 +26,14 @@ function useReducedMotion(pref: 'system' | 'reduce' | 'full') {
 
 function Toasts() {
   const toasts = useGame((s) => s.toasts)
+  const heard = useRef(0)
+  useEffect(() => {
+    const fresh = toasts.filter((t) => t.id > heard.current)
+    if (!fresh.length) return
+    heard.current = Math.max(...fresh.map((t) => t.id))
+    if (fresh.some((t) => t.kind === 'streak')) void sound.play('streak', 0.9)
+    else if (fresh.some((t) => t.kind === 'freeze')) void sound.play('freeze', 0.9)
+  }, [toasts])
   return (
     <div className="toasts" aria-live="polite">
       {toasts.map((t) => <div key={t.id} className={`toast is-${t.kind}`}>{t.text}</div>)}
@@ -45,6 +54,11 @@ function RankUp() {
           <span className="meta">Promotion</span>
           <div className="big">{rankUp}</div>
           <p>Your new title is on your career file. {r.next ? `Next stop: ${r.next.title} at ${r.next.xp} XP.` : 'You reached the top of the tower.'}</p>
+          <div className="rankup-pay">
+            <span className="meta">What this job pays in the real world</span>
+            <PayLines index={r.index} />
+            <span className="meta">Market figures from salary sites, not a promise. Full sources in your career file.</span>
+          </div>
           <button className="btn btn-primary btn-lg" onClick={dismissRankUp} autoFocus>Back to work</button>
         </div>
       </div>
@@ -53,7 +67,7 @@ function RankUp() {
 }
 
 export default function App() {
-  const { screen, panel, settings, completed, bossWins, setHoverFloor, hoverFloor, toast } = useGame()
+  const { screen, panel, settings, completed, bossWins, setHoverFloor, hoverFloor, toast, checkStreak } = useGame()
   const reduce = useReducedMotion(settings.motion)
   const [selectedFloor, setSelectedFloor] = useState<number | null>(null)
 
@@ -68,13 +82,14 @@ export default function App() {
     const unlock = () => sound.unlock()
     window.addEventListener('pointerdown', unlock, { once: true })
     window.addEventListener('keydown', unlock, { once: true })
-    sound.preload(['ui-click', 'ui-select', 'correct', 'wrong', 'xp', 'paper', 'stamp'])
-    return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock) }
+    sound.preload(['ui-click', 'ui-select', 'correct', 'wrong', 'xp', 'paper', 'stamp', 'ui-hover', 'panel-open', 'panel-close', 'blip', 'streak'])
+    const stopHover = installHoverSounds()
+    return () => { window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); stopHover() }
   }, [])
 
   useEffect(() => {
-    if (screen.name === 'hub') void sound.ambience('amb-night')
-  }, [screen.name])
+    if (screen.name === 'hub') { void sound.ambience('amb-night'); checkStreak() }
+  }, [screen.name, checkStreak])
 
   const floors: FloorState[] = useMemo(
     () => WORLDS.map((_, i) => (worldProgress(i, completed, bossWins).complete ? 'done' : isWorldUnlocked(i, completed, bossWins) ? 'open' : 'locked')),
@@ -127,6 +142,8 @@ export default function App() {
       {panel === 'career' && <Career />}
 
       <RankUp />
+      <MilestoneReward />
+      <FounderMoment />
       <Toasts />
     </>
   )

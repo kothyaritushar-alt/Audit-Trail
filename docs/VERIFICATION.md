@@ -28,10 +28,31 @@ Audit Trail teaches real frameworks, laws and standards. This log records how co
 | HIPAA Security Rule | The overhaul proposed in January 2025 is not final; HHS’s agenda points to July 2027 (not binding). The current rule remains in force. |
 | PCI DSS | v4.0.1 is the only active version; all requirements mandatory since 31 March 2025; PCI SSC took comments on v4.0.1 in June and July 2026. |
 
+## Career ladder pay figures (checked 5 December 2026)
+
+The career file shows what each job on the ladder pays in the real market, for motivation and planning only. Each figure was copied from the page below and then checked again against the live page, side by side, on 5 December 2026. India and the United States use different sources that measure different things, so the game never converts one currency into the other.
+
+| Job | India (page, data date) | United States (page, data date) |
+|---|---|---|
+| GRC Intern | ₹9,856 – ₹57,108 a month, typical range for all internships in India; average ₹23,724 from 268 salaries in job posts over 36 months ([Indeed India](https://in.indeed.com/career/intern/salaries), 25 September 2026). Covers every field, because no GRC-only intern figure for India was available. | $14.42 – $19.23 an hour, the range most GRC interns earn; average $17.04 ([ZipRecruiter](https://www.ziprecruiter.com/Jobs/Grc-Intern), 12 June 2026) |
+| GRC Analyst | ₹3.2 lakh – ₹18.4 lakh a year; 255 salaries, 1 to 8 years of experience ([AmbitionBox](https://ambitionbox.com/profile/grc-analyst-salary), 10 March 2025) | $63,576 – $85,920 (25th to 75th percentile); average $77,489 ([Salary.com](https://www.salary.com/research/salary/position/grc-analyst-salary), 1 December 2026) |
+| GRC Consultant | ₹3.5 lakh – ₹24.9 lakh; 225 salaries, 1 to 14 years ([AmbitionBox](https://ambitionbox.com/profile/grc-consultant-salary), 28 December 2024) | $90,049 – $111,900; average $100,778 ([Salary.com](https://www.salary.com/research/salary/position/grc-consultant-salary), 1 December 2026) |
+| GRC Manager | ₹6.5 lakh – ₹40 lakh; 106 salaries, 4 to 18 years ([AmbitionBox](https://ambitionbox.com/profile/grc-manager-salary), 30 December 2024) | $151,212 – $172,887; average $160,323; Salary.com’s title is “Governance, Risk, and Compliance Manager” ([Salary.com](https://www.salary.com/research/salary/opening/governance-risk-and-compliance-manager-salary), 1 December 2026) |
+| Director of Information Security | ₹16.8 lakh – ₹95 lakh; 99 salaries, 10 to 21 years ([AmbitionBox](https://ambitionbox.com/profile/director-information-security-salary), 16 December 2024) | $172,636 – $198,091; average $183,703 ([Salary.com](https://www.salary.com/research/salary/position/director-of-information-security-salary), 1 December 2026) |
+| CISO | ₹16.8 lakh – ₹1 crore; 126 salaries, 10 to 24 years ([AmbitionBox](https://ambitionbox.com/profile/ciso-salary), 8 March 2025) | $349,351 – $431,101; average $386,199 ([Salary.com](https://www.salary.com/research/salary/benchmark/chief-information-security-officer-salary), 1 December 2026) |
+
+Notes from the check:
+
+- AmbitionBox pages show a headline range and, further down, an FAQ. On the Director of Information Security page the FAQ lists a highest salary of ₹155 lakh, which doesn’t match the headline range; on the CISO page the FAQ gives ₹100 lakh (the same as ₹1 crore). The game uses the headline range and links the page.
+- Salary trackers disagree, most of all for senior roles. Salary.com’s CISO figures are higher than several other trackers, and the game says so next to them.
+- Glassdoor, Indeed US and some ZipRecruiter pages couldn’t be opened by the checking tools, so they aren’t used as sources.
+- Every figure shows its source, its data date and the line: real offers depend on city, company, experience and certifications, and playing Audit Trail doesn’t guarantee a job or a salary.
+
 ## Review history
 
 | Date | Scope | Result |
 |---|---|---|
+| 5 December 2026 | Career ladder pay figures, streak rules, placement check, pace estimates | Pay figures: all 26 numbers and 12 data dates re-checked against the live pages; one wording fix (AmbitionBox ranges are now called the range the page shows, not the full reported range). Pace estimates come from the lessons’ own minute counts (Floor 1: 4 lessons, 17 minutes; Floors 1 to 5: 32 lessons, 172 minutes). The placement check uses all 8 Floor 1 questions and needs 7 right. |
 | 4 December 2026 | Animated diagrams and concept sheets (Floors 1 to 5) | No new claims: every diagram caption restates lesson text or Codex definitions already checked, and concept sheets are assembled from each lesson’s own recap, terms, question and sources. |
 | 4 December 2026 | Floor 5, the Six-Hour Clock boss, Floor 5 Codex terms and visuals | See below. |
 | 4 December 2026 | Floor 4, the Authorization to Operate boss, Floor 4 Codex terms and visuals | See below. |

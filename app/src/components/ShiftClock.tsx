@@ -82,7 +82,7 @@ export function ClockOut({ lessonId, planned }: { lessonId: string; planned: num
 /** The hub's shift log: seven days of learning time, today, streak and total. */
 export function ShiftLog() {
   const study = useGame((s) => s.study)
-  const st = studyStats(study)
+  const st = studyStats(study, useGame.getState().streak)
   if (st.total < 60) return null
   const peak = Math.max(60, ...st.week.map((d) => d.seconds))
   return (

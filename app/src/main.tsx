@@ -15,3 +15,8 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Development only: lets local playtest scripts drive the game state. Removed from production builds.
+if (import.meta.env.DEV) {
+  void import('./state/store').then(({ useGame }) => { (window as unknown as { __game: typeof useGame }).__game = useGame })
+}

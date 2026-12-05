@@ -332,6 +332,105 @@ def ambience_clock(sec=24):
     return loopify(np.stack([l, r], axis=1))
 
 
+# ---------------------------------------------------------------- player-journey set (Dec 2026)
+def ui_hover():
+    n = noise(0.03)
+    return bp(n, 2500, 7000) * env(len(n), 0.0004, 0.006, 5) + np.sin(2 * np.pi * 1600 * t(0.03)) * env(len(n), 0.0004, 0.008, 6) * 0.25
+
+
+def swish(sec, f0, f1, level=1.0):
+    n = noise(sec)
+    out = np.zeros_like(n)
+    seg = int(SR * 0.01)
+    for k in range(0, len(n), seg):
+        u = k / len(n)
+        fc = f0 * (f1 / f0) ** u
+        lo, hi = max(120, fc * 0.6), min(SR / 2 - 200, fc * 1.6)
+        out[k: k + seg] = bp(n[max(0, k - 1500): k + seg], lo, hi)[-len(n[k: k + seg]):]
+    shape = np.sin(np.linspace(0, np.pi, len(n))) ** 1.6
+    return out * shape * level
+
+
+def panel_open():
+    return room(swish(0.3, 500, 3200) + paper()[: int(SR * 0.3)] * 0.15, wet=0.2)
+
+
+def panel_close():
+    return room(swish(0.22, 3000, 450) * 0.9, wet=0.15)
+
+
+def streak():
+    sec = 1.5
+    x = t(sec)
+    whoosh = swish(0.5, 180, 1400, 1.4)
+    fire = np.zeros_like(x)
+    fire[: len(whoosh)] += whoosh
+    crackle = np.zeros_like(x)
+    for _ in range(26):
+        k = int(SR * rng.uniform(0.15, 1.2))
+        c = bp(noise(0.012), 2000, 8000) * env(int(SR * 0.012), 0.0002, 0.003, 5)
+        crackle[k: k + len(c)] += c * rng.uniform(0.2, 0.6)
+    chime = np.zeros_like(x)
+    for i, f in enumerate((1318.5, 1975.5)):      # E6, B6
+        b = bell(f, 1.1, decay=1.0)
+        s = int(SR * (0.32 + 0.11 * i))
+        chime[s: s + len(b)] += b[: len(x) - s] * (0.75 - 0.15 * i)
+    return room(fire * 0.55 + crackle * 0.5 + chime, wet=0.28)
+
+
+def reward():
+    sec = 2.4
+    x = t(sec)
+    out = np.zeros_like(x)
+    for i, f in enumerate((523.25, 659.25, 783.99, 1046.5, 1318.5)):   # C5 E5 G5 C6 E6
+        b = bell(f, 1.6, decay=0.8) * (0.8 - i * 0.06)
+        s = int(SR * 0.075 * i)
+        out[s: s + len(b)] += b[: len(x) - s]
+    sub = np.sin(2 * np.pi * (55 + 40 * np.exp(-x * 14)) * x) * env(len(x), 0.002, 0.45, 3) * 0.7
+    shimmer = hp(noise(sec), 7000) * env(len(x), 0.25, 0.9, 3) * 0.1
+    pad = np.zeros_like(x)
+    for f in (261.63, 329.63, 392.0):
+        pad += np.sin(2 * np.pi * f * x) * np.clip((x - 0.35) / 0.3, 0, 1) * np.exp(-np.maximum(x - 0.8, 0) * 1.6) * 0.18
+    return room(out + sub + shimmer + pad, wet=0.32, size=0.1)
+
+
+def freeze():
+    sec = 1.2
+    x = t(sec)
+    out = np.zeros_like(x)
+    for i, f in enumerate((4186.0, 3520.0, 3135.9, 2637.0, 2349.3)):
+        b = bell(f, 0.7, partials=((1, 1), (2.01, 0.25)), decay=2.2) * (0.6 - i * 0.05)
+        s = int(SR * 0.06 * i)
+        out[s: s + len(b)] += b[: len(x) - s]
+    trem = 0.75 + 0.25 * np.sin(2 * np.pi * 14 * x)
+    frost = bp(noise(sec), 5000, 12000) * env(len(x), 0.05, 0.5, 3) * 0.12
+    return room(out * trem + frost, wet=0.35, size=0.09)
+
+
+def blip():
+    x = t(0.035)
+    return (signal.square(2 * np.pi * 620 * x, 0.4) * 0.35 + np.sin(2 * np.pi * 620 * x) * 0.65) * env(len(x), 0.001, 0.016, 4)
+
+
+def save_chime():
+    a = bell(783.99, 0.55, partials=((1, 1), (2, 0.2)), decay=2.0)   # G5
+    b = bell(1174.7, 0.7, partials=((1, 1), (2, 0.2)), decay=1.8)   # D6
+    pad = int(SR * 0.09)
+    out = np.zeros(pad + len(b))
+    out[: len(a)] += a * 0.8
+    out[pad:] += b
+    return room(out, wet=0.22)
+
+
+ONLY = set(filter(None, os.environ.get("ONLY", "").split(",")))
+if ONLY:
+    _real_save = save
+
+    def save(name, x, gain_db=-1.0, fade=0.01):  # noqa: F811
+        if name in ONLY:
+            _real_save(name, x, gain_db, fade)
+
+
 save("ui-click", ui_click(), -6)
 save("ui-select", ui_select(), -8)
 save("correct", correct(), -4)
@@ -350,3 +449,11 @@ save("amb-night", ambience_night(), -14, fade=0)
 save("amb-tension", ambience_tension(), -12, fade=0)
 save("amb-office", ambience_office(), -16, fade=0)
 save("amb-clock", ambience_clock(), -7.5, fade=0)
+save("ui-hover", ui_hover(), -20)
+save("panel-open", panel_open(), -14)
+save("panel-close", panel_close(), -16)
+save("streak", streak(), -4)
+save("reward", reward(), -3)
+save("freeze", freeze(), -8)
+save("blip", blip(), -16)
+save("save", save_chime(), -8)

@@ -20,6 +20,16 @@ Audit Trail is built in phases. Each floor of Novaterra Tower is one world. A fl
 - Floor 5, **The Six-Hour Clock**: incident response from triage to lessons learned, evidence handling, CERT-In’s six-hour rule and breach clocks across laws, in seven lessons, with a boss played against a live incident clock.
 - New: the CSF wheel, memory-match pairs and rating-table questions, a clock-mode boss where choices cost minutes and Ruth Calloway (authorizing official). Floor 5 reuses the countdown-clock ambience.
 
+## Phase 4: player journey (shipped)
+
+- **Your starting point:** after your name, pick New to tech, Working in IT, or In cyber and moving to GRC. Your path shows how much is left and how long it takes at 10 or 20 minutes a day. Anyone can take the Floor 1 placement check (7 of 8 right opens Floor 2 straight away).
+- **Daily streak:** a streak day needs 10 minutes of active learning (days before 5 December 2026 keep the old one-minute rule, so nobody loses a streak). Five free streak freezes a month cover missed days automatically. Rewards with XP and a badge at 7, 15, 30, 50, 90, 150, 200, 250, 300, 365, 500, 730 and 1,000 days, and the flame changes colour at 7, 30, 90 and 365.
+- **Daily reminder:** add a 10-minute daily event to Google Calendar, or download an .ics file for Apple Calendar, Outlook and others. The game stores nothing.
+- **Career ladder:** GRC Intern, GRC Analyst, GRC Consultant, GRC Manager, Director of Information Security and CISO, each with what the job does and sourced, dated market pay for India and the US.
+- **Backup codes:** copy your whole save as a short code, or download it as a file, and restore it on any device after a preview.
+- **Founding pass:** after your first lesson, and again at a few milestones (never more than once a week), the game shows what founding members get. Floors 1 to 5 stay free.
+- **More sound:** hover ticks on mouse devices, panel sounds, a voice blip for each character as they talk, rising chimes for answers in a row, and new sounds for streaks, rewards, freezes and saves.
+
 ## Next floors
 
 | Floor | World | What it will teach |
