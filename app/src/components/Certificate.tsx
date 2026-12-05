@@ -3,11 +3,10 @@ import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { EXAM_BY_ID } from '../content/exams'
 import { OFFER } from '../content/offer'
-import { useGame } from '../state/store'
+import { useGame, type ExamRecord } from '../state/store'
+import { PRO, checkUrl, publishCertificate, withdrawCertificate } from '../state/pro'
 import { sound } from '../audio/sound'
 
-/** The Pro edition is a separate private build with VITE_EDITION=pro. */
-export const PRO = import.meta.env.VITE_EDITION === 'pro'
 const OPERATOR = String(import.meta.env.VITE_OPERATOR ?? '')
 
 const longDate = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -44,23 +43,53 @@ function Seal({ floor }: { floor: number }) {
   )
 }
 
-export function CertificateSheet({ examId, name, preview }: { examId: string; name: string; preview: boolean }) {
+/** A QR code as one SVG path, so it prints sharp at any size. Pro only: the library is loaded on demand. */
+export interface Qr { d: string; n: number }
+async function makeQr(text: string): Promise<Qr> {
+  const { default: qrcode } = await import('qrcode-generator')
+  const qr = qrcode(0, 'M')
+  qr.addData(text)
+  qr.make()
+  const n = qr.getModuleCount()
+  let d = ''
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`
+  return { d, n }
+}
+
+const hostOf = (url: string) => url.replace(/^https?:\/\//, '')
+
+export function CertificateSheet({ examId, name, preview, qr }: { examId: string; name: string; preview: boolean; qr?: Qr | null }) {
   const exam = EXAM_BY_ID[examId]
   const rec = useGame((s) => s.exams?.[examId])
   if (!exam || !rec?.passedAt) return null
-  const pct = Math.round((rec.passScore / rec.total) * 100)
+  const pub = PRO ? rec.published : undefined
+  // a published certificate shows the score the server worked out from the answers
+  const score = pub ? pub.score : rec.passScore
+  const total = pub ? pub.total : rec.total
+  const pct = Math.round((score / total) * 100)
   return (
     <div className={`cert-sheet${preview ? ' is-preview' : ''}`}>
       <div className="cert-frame">
         <div className="cert-inner">
+          {pub && (
+            <div className="cert-qr-box">
+              {qr ? (
+                <svg className="cert-qr" viewBox={`-1 -1 ${qr.n + 2} ${qr.n + 2}`} shapeRendering="crispEdges" role="img" aria-label="QR code that opens the check page">
+                  <rect x="-1" y="-1" width={qr.n + 2} height={qr.n + 2} fill="#fff" />
+                  <path d={qr.d} fill="#17204a" />
+                </svg>
+              ) : <span className="cert-qr is-empty" />}
+              <span>Scan to check</span>
+            </div>
+          )}
           <div className="cert-brand">Audit <b>Trail</b></div>
           <h2 className="cert-title">Certificate of Completion</h2>
           <p className="cert-line">This confirms that</p>
-          <p className="cert-name">{name || 'Your name'}</p>
+          <p className="cert-name">{(pub ? pub.name : name) || 'Your name'}</p>
           <p className="cert-line">passed the</p>
           <p className="cert-exam">{exam.title}</p>
           <p className="cert-detail">
-            on Floor {exam.floor} of Audit Trail, a governance, risk and compliance learning game, with a score of {rec.passScore} out of {rec.total} ({pct}%). The pass mark is {exam.passPct}%.
+            on Floor {exam.floor} of Audit Trail, a governance, risk and compliance learning game, with a score of {score} out of {total} ({pct}%). The pass mark is {exam.passPct}%.
           </p>
           <p className="cert-topics">{exam.topics.map((t) => t.name).join(' · ')}</p>
           <div className="cert-foot">
@@ -76,7 +105,9 @@ export function CertificateSheet({ examId, name, preview }: { examId: string; na
               <span>{OPERATOR ? 'CEO & Founder, Audit Trail' : 'Audit Trail'}</span>
             </div>
           </div>
-          <p className="cert-ref">Reference {rec.ref}</p>
+          {pub
+            ? <p className="cert-ref">Check this certificate at <b>{hostOf(checkUrl(pub.ref))}</b> · Reference {pub.ref}</p>
+            : <p className="cert-ref">Reference {rec.ref}</p>}
           <p className="cert-disclaimer">Audit Trail is a learning game. This certificate records a completed in-game exam. It is not an ISO or IEC certification or an accredited professional credential, and Audit Trail is not affiliated with or endorsed by ISO or IEC.</p>
         </div>
       </div>
@@ -87,12 +118,12 @@ export function CertificateSheet({ examId, name, preview }: { examId: string; na
 }
 
 /** Prints the certificate on its own A4 landscape page (Pro only). */
-export function printCertificate(examId: string, name: string) {
+export function printCertificate(examId: string, name: string, qr?: Qr | null) {
   const host = document.createElement('div')
   host.className = 'print-root cert-print'
   document.body.appendChild(host)
   const root = createRoot(host)
-  root.render(<CertificateSheet examId={examId} name={name} preview={false} />)
+  root.render(<CertificateSheet examId={examId} name={name} preview={false} qr={qr} />)
   const cleanup = () => {
     window.removeEventListener('afterprint', cleanup)
     setTimeout(() => { root.unmount(); host.remove() }, 0)
@@ -103,40 +134,160 @@ export function printCertificate(examId: string, name: string) {
   setTimeout(() => { window.print(); document.title = title }, 300)
 }
 
+/** Pro: publish a check page employers can open, or withdraw it. Off until the player chooses. */
+function CheckPage({ examId, rec, name }: { examId: string; rec: ExamRecord; name: string }) {
+  const setPublished = useGame((s) => s.setPublished)
+  const toast = useGame((s) => s.toast)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [confirm, setConfirm] = useState(false)
+  const pub = rec.published
+
+  const publish = async () => {
+    const clean = name.trim()
+    if (clean.length < 2) { setError('Type the name you want on the certificate first.'); return }
+    if (!rec.proof) return
+    setBusy(true)
+    setError('')
+    try {
+      const res = await publishCertificate(examId, clean, rec.proof)
+      setPublished(examId, res)
+      void sound.play('reward', 0.6)
+      toast('Check page published', 'info')
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const withdraw = async () => {
+    if (!pub) return
+    setBusy(true)
+    setError('')
+    try {
+      await withdrawCertificate(pub.ref)
+      setPublished(examId, null)
+      setConfirm(false)
+      toast('Check page withdrawn', 'info')
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const copy = async () => {
+    if (!pub) return
+    try {
+      await navigator.clipboard.writeText(checkUrl(pub.ref))
+      toast('Link copied', 'info')
+    } catch {
+      setError('Your browser didn’t allow copying. Select the link and copy it yourself.')
+    }
+  }
+
+  if (pub) {
+    return (
+      <section className="cert-check is-live" aria-label="Check page">
+        <div className="cc-head">
+          <span className="cc-tick" aria-hidden="true">✓</span>
+          <div>
+            <b>Employers can check this certificate</b>
+            <p>Published {longDate(pub.at)}. The page shows the name on it, the exam, your score and the date it was published.</p>
+          </div>
+        </div>
+        <div className="cc-link">
+          <a href={checkUrl(pub.ref)} target="_blank" rel="noopener">{hostOf(checkUrl(pub.ref))}</a>
+          <button type="button" className="btn btn-ghost" onClick={() => void copy()}>Copy link</button>
+        </div>
+        {confirm ? (
+          <div className="cc-confirm" role="alert">
+            <p>Withdraw the check page? It stops working straight away, including the link and QR code on any copies you’ve already printed.</p>
+            <div>
+              <button type="button" className="btn btn-danger" disabled={busy} onClick={() => void withdraw()}>{busy ? 'Withdrawing…' : 'Withdraw it'}</button>
+              <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setConfirm(false)}>Keep it</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" className="btn btn-quiet cc-withdraw" onClick={() => setConfirm(true)}>Withdraw the check page</button>
+        )}
+        {error && <p className="cc-error" role="alert">{error}</p>}
+      </section>
+    )
+  }
+
+  return (
+    <section className="cert-check" aria-label="Check page">
+      <div className="cc-head">
+        <span className="cc-tick is-off" aria-hidden="true">?</span>
+        <div>
+          <b>Let employers check it</b>
+          {rec.proof ? (
+            <p>Publish a check page and your certificate gets its own link and QR code. Anyone who opens it sees the name on the certificate, the exam, your score and the date you published. Our server works out the score from your answers itself. Nothing is published until you choose, and you can withdraw it any time.</p>
+          ) : (
+            <p>To publish a check page, pass this exam once more. The check page needs the answers from a passing attempt, and this pass was saved before the game kept them.</p>
+          )}
+        </div>
+      </div>
+      {rec.proof && (
+        <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void publish()}>
+          {busy ? 'Publishing…' : `Publish check page as “${name.trim() || 'your name'}”`}
+        </button>
+      )}
+      {error && <p className="cc-error" role="alert">{error}</p>}
+    </section>
+  )
+}
+
 export function CertificateViewer({ examId, onClose }: { examId: string; onClose: () => void }) {
   const rec = useGame((s) => s.exams?.[examId])
   const setCertName = useGame((s) => s.setCertName)
   const [name, setName] = useState(rec?.certName || useGame.getState().playerName)
+  const [made, setMade] = useState<{ ref: string; qr: Qr } | null>(null)
+  const ref = PRO ? rec?.published?.ref : undefined
+  const qr = made && made.ref === ref ? made.qr : null
   useEffect(() => {
     void sound.play('reward', 0.5)
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+  useEffect(() => {
+    if (!ref) return
+    let live = true
+    void makeQr(checkUrl(ref)).then((q) => { if (live) setMade({ ref, qr: q }) })
+    return () => { live = false }
+  }, [ref])
   const print = () => {
-    setCertName(examId, name)
-    printCertificate(examId, name)
+    if (!rec?.published) setCertName(examId, name)
+    printCertificate(examId, name, qr)
   }
   if (!rec?.passedAt) return null
+  const locked = !!rec.published
   return createPortal(
     <>
       <div className="scrim is-top" onClick={onClose} />
       <div className="modal is-top cert-modal" role="dialog" aria-modal="true" aria-label="Your certificate">
         <button type="button" className="btn btn-quiet jm-close" onClick={onClose} aria-label="Close">✕</button>
-        <CertificateSheet examId={examId} name={PRO ? name : rec.certName || useGame.getState().playerName} preview={!PRO} />
+        <CertificateSheet examId={examId} name={PRO ? name : rec.certName || useGame.getState().playerName} preview={!PRO} qr={qr} />
         {PRO ? (
-          <div className="cert-actions">
-            <label className="cert-name-field">
-              <span>Name on the certificate</span>
-              <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onBlur={() => setCertName(examId, name)} />
-            </label>
-            <button type="button" className="btn btn-primary btn-lg" onClick={print}>Print or save as PDF</button>
-          </div>
+          <>
+            <div className="cert-actions">
+              <label className="cert-name-field">
+                <span>Name on the certificate</span>
+                <input value={locked ? rec.published!.name : name} maxLength={60} disabled={locked} onChange={(e) => setName(e.target.value)} onBlur={() => setCertName(examId, name)} />
+                {locked && <small>The name matches the check page. To change it, withdraw the check page first.</small>}
+              </label>
+              <button type="button" className="btn btn-primary btn-lg" onClick={print} disabled={locked && !qr}>Print or save as PDF</button>
+            </div>
+            <CheckPage examId={examId} rec={rec} name={name} />
+          </>
         ) : (
           <div className="cert-upsell">
             <div>
               <b>Your certificate is ready. The printable version is part of Pro.</b>
-              <p>Pro removes the preview mark and lets you set the name and print it or save it as a PDF. Founding members get a full year of Pro from the day Floor 6 opens to them: ₹{OFFER.price} once, {OFFER.seats} seats.</p>
+              <p>Pro removes the preview mark, lets you set the name and print it or save it as a PDF, and gives it a check page with a QR code that employers can open. Founding members get a full year of Pro from the day Floor 6 opens to them: ₹{OFFER.price} once, {OFFER.seats} seats.</p>
             </div>
             <a className="btn btn-primary btn-lg" href={OFFER.url}>See the founding offer</a>
           </div>

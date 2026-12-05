@@ -100,7 +100,16 @@ export interface ExamRecord {
   ref: string
   /** name to print on the certificate (Pro), defaults to the player name */
   certName: string
+  /** the answers from a passing attempt, so the Pro server can check the score before publishing */
+  proof?: ExamProof
+  /** set when the player has published a check page for this certificate (Pro, opt-in) */
+  published?: PublishedCert
 }
+
+/** One answered question: [question id, option order shown, answer picked (in shown positions)] */
+export type ProofItem = [string, number[], number | number[] | null]
+export interface ExamProof { score: number; items: ProofItem[] }
+export interface PublishedCert { ref: string; name: string; score: number; total: number; at: number }
 
 export interface StreakData {
   /** days (YYYY-MM-DD) covered by a streak freeze */
@@ -174,7 +183,8 @@ interface State {
   dismissMilestone: () => void
   markBackup: () => void
   markFounder: (reason: string) => void
-  recordExam: (id: string, title: string, score: number, total: number, passMark: number) => boolean
+  recordExam: (id: string, title: string, score: number, total: number, passMark: number, proof?: ExamProof) => boolean
+  setPublished: (id: string, pub: PublishedCert | null) => void
   setCertName: (id: string, name: string) => void
   setLook: (l: 'a' | 'b') => void
   resetAll: () => void
@@ -343,7 +353,7 @@ export const useGame = create<State>()(
       },
       dismissMilestone: () => set({ milestone: null }),
       markBackup: () => set({ lastBackup: Date.now() }),
-      recordExam: (id, title, score, total, passMark) => {
+      recordExam: (id, title, score, total, passMark, proof) => {
         const prev = get().exams?.[id]
         const passed = score >= passMark
         const first = passed && !prev?.passedAt
@@ -359,6 +369,9 @@ export const useGame = create<State>()(
           passScore: prev?.passScore || (passed ? score : 0),
           ref,
           certName: prev?.certName || get().playerName,
+          // keep the first passing paper; a save from before this was kept gets the next passing one
+          proof: prev?.proof || (passed && proof ? proof : undefined),
+          published: prev?.published,
         }
         set({ exams: { ...get().exams, [id]: rec } })
         get().log(`${title}: ${score} of ${total}${passed ? ', passed' : ''}.`, passed ? 'rank' : 'system')
@@ -366,6 +379,13 @@ export const useGame = create<State>()(
         return first
       },
       setLook: (l) => set({ look: l }),
+      setPublished: (id, pub) => {
+        const rec = get().exams?.[id]
+        if (!rec) return
+        const next: ExamRecord = { ...rec, published: pub ?? undefined }
+        if (pub) next.certName = pub.name
+        set({ exams: { ...get().exams, [id]: next } })
+      },
       setCertName: (id, name) => {
         const rec = get().exams?.[id]
         if (rec) set({ exams: { ...get().exams, [id]: { ...rec, certName: name.slice(0, 60) } } })

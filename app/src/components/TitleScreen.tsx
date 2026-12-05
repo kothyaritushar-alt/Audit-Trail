@@ -2,13 +2,15 @@ import { useState } from 'react'
 import { avatarSrc, useGame, type Experience } from '../state/store'
 import { sound } from '../audio/sound'
 import { OFFER } from '../content/offer'
-import { ExperiencePicker } from './Journey'
+import { BackupSection, ExperiencePicker } from './Journey'
+import { PRO } from '../state/pro'
 
 export default function TitleScreen() {
   const { playerName, setName, go, xp, experience, setExperience, look, setLook } = useGame()
   const [asking, setAsking] = useState<false | 'name' | 'level'>(false)
   const [draft, setDraft] = useState(playerName)
   const [level, setLevel] = useState<Experience | null>(experience)
+  const [moving, setMoving] = useState(false)
   const returning = !!playerName
 
   const begin = () => {
@@ -70,8 +72,21 @@ export default function TitleScreen() {
         </div>
       )}
 
+      {PRO && !asking && (
+        <div className="title-pro">
+          <span className="title-pro-badge">Pro edition · founding member</span>
+          <button type="button" className="btn btn-quiet" onClick={() => setMoving(!moving)} aria-expanded={moving}>Bring your progress from the free game</button>
+          {moving && (
+            <div className="title-move">
+              <p>Your progress in the free game is saved in that browser, so it doesn’t come here by itself. In the free game, open Settings and choose Copy backup code. Then choose Restore a backup below and paste the code.</p>
+              <BackupSection />
+            </div>
+          )}
+        </div>
+      )}
+
       <p className="title-foot">
-        Free and open source. Fictional company, real frameworks: every fact links to its official source. Sound on for the full experience.
+        {PRO ? 'The Pro edition, for founding members.' : 'Free and open source.'} Fictional company, real frameworks: every fact links to its official source. Sound on for the full experience.
       </p>
       <nav className="title-links" aria-label="About Audit Trail">
         <a href={OFFER.url}>Founding members</a>

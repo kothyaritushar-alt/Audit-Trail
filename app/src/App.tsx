@@ -10,6 +10,7 @@ import BossBattle from './components/BossBattle'
 import ExamRoom from './components/Exam'
 import OfficeView from './components/Office'
 import { Career, Codex, Forge, SettingsPanel, Trail, Vault } from './components/Panels'
+import { PRO } from './state/pro'
 import { FounderMoment, MilestoneReward, PayLines } from './components/Journey'
 
 const Tower3D = lazy(() => import('./three/Tower3D'))
@@ -83,6 +84,12 @@ export default function App() {
   }, [reduce, settings.textSize])
 
   useEffect(() => { sound.setVolumes(settings.sfx, settings.ambience, settings.muted) }, [settings.sfx, settings.ambience, settings.muted])
+  // Pro: the founder's private link lands here once, with ?welcome
+  useEffect(() => {
+    if (!PRO || !new URLSearchParams(location.search).has('welcome')) return
+    history.replaceState(null, '', location.pathname)
+    toast('Welcome, founding member. This is Audit Trail Pro.', 'info')
+  }, [toast])
 
   useEffect(() => {
     const unlock = () => sound.unlock()
@@ -157,7 +164,7 @@ export default function App() {
 
       <RankUp />
       <MilestoneReward />
-      <FounderMoment />
+      {!PRO && <FounderMoment />}
       <Toasts />
     </>
   )

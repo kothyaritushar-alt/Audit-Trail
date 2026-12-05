@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1030" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Check a certificate: Audit Trail</title>
+    <meta name="description" content="Check an Audit Trail certificate of completion against Audit Trail's own records." />
+    <script type="module" src="../src/site/verify.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-head">
+      <a class="wordmark" href="%VITE_FREE_URL%">Audit <span>Trail</span></a>
+      <a class="btn btn-ghost" href="%VITE_FREE_URL%">Play the free game</a>
+    </header>
+    <main id="main" class="doc-wrap">
+      <article class="paper doc verify" aria-live="polite">
+        <div class="v-head">
+          <div>
+            <p class="v-kicker">Certificate check</p>
+            <h1 id="v-title">Checking…</h1>
+          </div>
+          <div class="stamp v-stamp" id="v-stamp" hidden><small>Audit Trail</small><b>On record</b></div>
+        </div>
+        <p class="v-lede" id="v-lede">Looking up this reference in Audit Trail’s records.</p>
+
+        <dl class="v-record" id="v-record" hidden>
+          <dt>Name on the certificate</dt><dd id="v-name"></dd>
+          <dt>Exam</dt><dd id="v-exam"></dd>
+          <dt>Score</dt><dd id="v-score"></dd>
+          <dt>Published</dt><dd id="v-date"></dd>
+          <dt>Reference</dt><dd id="v-ref"></dd>
+        </dl>
+
+        <section id="v-meaning" hidden>
+          <h2>What this check confirms</h2>
+          <ul>
+            <li>The person named above passed this exam in Audit Trail Pro, and chose to publish this record.</li>
+            <li>Audit Trail’s server worked out the score from the answers on their exam paper. It wasn’t typed in by the player.</li>
+            <li>The details on a printed certificate should match this page exactly. If they don’t, the printed copy has been changed.</li>
+          </ul>
+          <h2>What it doesn’t confirm</h2>
+          <ul>
+            <li>The exam is taken online and isn’t supervised, so this page can’t confirm who answered the questions.</li>
+            <li>Audit Trail is a governance, risk and compliance learning game. This is a certificate of completion for an in-game exam. It isn’t an ISO or IEC certification or an accredited professional credential, and Audit Trail isn’t affiliated with or endorsed by ISO or IEC.</li>
+          </ul>
+        </section>
+
+        <form class="v-form" id="v-form">
+          <label for="v-input">Check a certificate reference</label>
+          <div>
+            <input id="v-input" name="ref" autocomplete="off" spellcheck="false" placeholder="AT-XXXXX-XXXXX" maxlength="20" />
+            <button type="submit" class="btn btn-primary">Check</button>
+          </div>
+          <p class="mute">The reference is printed at the bottom of the certificate.</p>
+        </form>
+      </article>
+    </main>
+    <footer class="site-foot">
+      <div class="inner">
+        <p>© 2026 %VITE_OPERATOR%. Questions about a certificate: <a href="mailto:%VITE_SUPPORT_EMAIL%">%VITE_SUPPORT_EMAIL%</a></p>
+        <nav aria-label="Site">
+          <a href="%VITE_FREE_URL%">Play the game</a>
+          <a href="../privacy/">Privacy</a>
+          <a href="../contact/">Contact</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

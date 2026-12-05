@@ -7,7 +7,13 @@
 
 import type { MultiQ, SingleQ } from './types'
 
-export interface ExamQ { id: string; topic: string; q: SingleQ | MultiQ }
+export interface ExamQ {
+  id: string
+  topic: string
+  q: SingleQ | MultiQ
+  /** set on a drawn paper: order[i] is the pool index of the option shown in position i */
+  order?: number[]
+}
 
 export interface Exam {
   id: string
@@ -472,7 +478,7 @@ export function drawPaper(exam: Exam, rnd = Math.random): ExamQ[] {
     const options = order.map((i) => x.q.options[i])
     const at = (i: number) => order.indexOf(i)
     const q = x.q.type === 'single' ? { ...x.q, options, answer: at(x.q.answer) } : { ...x.q, options, answers: x.q.answers.map(at) }
-    return { ...x, q }
+    return { ...x, q, order }
   }
   return shuffle(exam.topics.flatMap((t) => shuffle(exam.pool.filter((q) => q.topic === t.id)).slice(0, t.draw))).map(mix)
 }

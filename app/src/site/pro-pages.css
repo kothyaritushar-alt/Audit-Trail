@@ -1,0 +1,25 @@
+/* Pro edition pages: the certificate check page and the members-only page. */
+.v-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.v-kicker { font-weight: 700; color: var(--paper-mute); line-height: 1.85rem; }
+.v-lede { margin-top: 0.6rem; font-size: 1.08rem; max-width: 38rem; }
+.v-stamp { margin-top: 0.6rem; border-color: var(--green); color: var(--green); }
+.v-stamp.is-red { border-color: var(--red); color: var(--red); }
+.v-stamp b { font-size: 1.5rem; }
+.v-record { margin-top: 1.85rem; padding: 0.95rem 1.1rem; border-radius: var(--r-md); background: rgba(255, 255, 255, 0.55); border: 1px solid var(--paper-rule); }
+.v-record dd { overflow-wrap: anywhere; }
+#v-name { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; }
+#v-ref { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
+.v-form { margin-top: 2.2rem; display: grid; gap: 0.3rem; }
+.v-form label { font-weight: 700; line-height: 1.85rem; }
+.v-form > div { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.v-form input { flex: 1 1 14rem; min-height: 3rem; padding: 0.5rem 0.9rem; border-radius: var(--r-md); border: 1.5px solid var(--paper-mute); background: white; color: var(--paper-ink); font: inherit; font-size: 1.05rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.v-form input::placeholder { text-transform: none; letter-spacing: 0; }
+.l-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1.85rem; }
+.paper .l-ghost { color: var(--paper-ink); border-color: var(--paper-mute); }
+.locked .callout { margin-bottom: 0.4rem; }
+@media (max-width: 520px) {
+  .v-head { flex-direction: column-reverse; }
+  .v-stamp { margin-top: 0; }
+}
+.paper .btn-primary { color: #1a1206; text-decoration: none; }
+.paper .btn { text-decoration: none; }

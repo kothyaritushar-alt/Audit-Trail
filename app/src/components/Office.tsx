@@ -9,6 +9,8 @@ import { isWorldUnlocked, nextUp, rankFor, useGame } from '../state/store'
 import { sound } from '../audio/sound'
 import { examStatus } from './Exam'
 import { FounderPass } from './Journey'
+import { OFFER } from '../content/offer'
+import { PRO } from '../state/pro'
 import { CertificateViewer } from './Certificate'
 
 type RoomId = 'board' | 'cabin' | 'exam' | 'cafe' | 'desk' | 'vault'
@@ -306,8 +308,14 @@ function RoomCard({ id, onClose, actions, info }: { id: RoomId; onClose: () => v
   } else {
     body = (
       <>
-        <p>Floor 6, Bharat Data Vault, teaches India’s DPDP Act and Rules. It is part of Pro and opens first for founding members.</p>
-        <div className="rc-actions"><button type="button" className="btn btn-primary" onClick={actions.pass}>See the founding pass</button></div>
+        {PRO ? (
+          <p>Floor 6, Bharat Data Vault, teaches India’s DPDP Act and Rules. You’re a founding member, so it opens here first, by {OFFER.floor6Date}.</p>
+        ) : (
+          <>
+            <p>Floor 6, Bharat Data Vault, teaches India’s DPDP Act and Rules. It is part of Pro and opens first for founding members.</p>
+            <div className="rc-actions"><button type="button" className="btn btn-primary" onClick={actions.pass}>See the founding pass</button></div>
+          </>
+        )}
       </>
     )
   }

@@ -1282,6 +1282,44 @@ h1, h2, h3 { margin: 0; line-height: 1.1; }
 .cert-upsell > div { flex: 1 1 22rem; }
 .cert-upsell b { display: block; margin-bottom: 0.25rem; }
 .cert-upsell p { margin: 0; font-size: 0.9rem; color: var(--fog); }
+.btn-danger { background: var(--red); color: white; }
+.btn-danger:hover:not([disabled]) { background: #e8574f; }
+.cert-name-field small { font-weight: 400; color: var(--fog); font-size: 0.82rem; }
+.cert-name-field input:disabled { opacity: 0.75; }
+/* Pro: the QR code that opens the check page, top right of the certificate */
+.cert-qr-box { position: absolute; top: 1.8cqw; right: 2cqw; display: grid; justify-items: center; gap: 0.35cqw; font-size: 0.85cqw; color: #4b5579; letter-spacing: 0.02em; }
+.cert-qr { display: block; width: 8.2cqw; height: 8.2cqw; border: 0.12cqw solid rgba(23, 32, 74, 0.25); border-radius: 0.4cqw; background: white; }
+.cert-qr.is-empty { background: repeating-linear-gradient(45deg, #e9eadf 0 0.4cqw, #f6f7f0 0.4cqw 0.8cqw); }
+.cert-ref b { color: var(--ink-c); font-weight: 700; }
+/* Pro: publish or withdraw the check page */
+.cert-check { display: grid; gap: 0.8rem; margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 14px; background: var(--ink-2); border: 1px solid var(--ink-line); }
+.cert-check.is-live { border-color: rgba(46, 230, 155, 0.5); background: linear-gradient(110deg, rgba(46, 230, 155, 0.1), var(--ink-2) 55%); }
+.cert-check .btn-primary { justify-self: start; }
+.cc-head { display: flex; gap: 0.8rem; align-items: flex-start; }
+.cc-head b { display: block; margin-bottom: 0.2rem; }
+.cc-head p { margin: 0; font-size: 0.9rem; color: var(--fog); max-width: 62ch; }
+.cc-tick { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--green-glow); color: #06281a; font-weight: 900; }
+.cc-tick.is-off { background: transparent; border: 1.5px solid var(--ink-line); color: var(--fog); }
+.cc-link { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.cc-link a { flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; padding: 0.55rem 0.8rem; border-radius: var(--r-md); background: rgba(0, 0, 0, 0.25); color: var(--green-glow); font-weight: 700; text-decoration: none; }
+.cc-link a:hover { text-decoration: underline; }
+.cc-withdraw { justify-self: start; font-size: 0.88rem; }
+.cc-confirm { display: grid; gap: 0.6rem; padding: 0.8rem 0.9rem; border-radius: var(--r-md); border: 1px solid rgba(217, 67, 59, 0.55); background: rgba(217, 67, 59, 0.08); }
+.cc-confirm p { margin: 0; font-size: 0.9rem; }
+.cc-confirm div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cc-error { margin: 0; color: #ff8f88; font-size: 0.9rem; }
+/* Pro edition touches */
+.founder-chip.is-member { cursor: default; border-color: rgba(46, 230, 155, 0.45); }
+.founder-chip.is-member .fc-dot { background: var(--green-glow); box-shadow: 0 0 10px var(--green-glow); }
+.founder-chip.is-member:hover { background: inherit; border-color: rgba(46, 230, 155, 0.45); }
+.founder-strip.is-member { border-color: rgba(46, 230, 155, 0.35); }
+.founder-strip.is-member b { color: var(--green-glow); }
+.founder-strip.is-member:hover { border-color: rgba(46, 230, 155, 0.35); }
+.title-pro { display: grid; justify-items: start; gap: 0.5rem; margin-top: 1.2rem; max-width: 40rem; }
+.title-pro-badge { padding: 0.3rem 0.8rem; border-radius: 99px; border: 1px solid rgba(46, 230, 155, 0.5); background: rgba(46, 230, 155, 0.08); color: var(--green-glow); font-weight: 700; font-size: 0.85rem; }
+.title-pro .btn-quiet { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
+.title-move { display: grid; gap: 0.6rem; width: 100%; padding: 1rem; border-radius: 14px; background: rgba(13, 16, 48, 0.85); border: 1px solid var(--ink-line); }
+.title-move > p { margin: 0; color: var(--fog); font-size: 0.92rem; }
 @page cert { size: A4 landscape; margin: 0; }
 @media print {
   .print-root.cert-print { page: cert; }

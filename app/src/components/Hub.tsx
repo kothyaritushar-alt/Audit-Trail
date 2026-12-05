@@ -4,6 +4,7 @@ import { BOSSES } from '../content/boss'
 import { avatarSrc, isLessonUnlocked, isWorldUnlocked, nextUp, rankFor, useGame, worldProgress } from '../state/store'
 import { sound } from '../audio/sound'
 import { OFFER } from '../content/offer'
+import { PRO } from '../state/pro'
 import { BackupNudge, FounderPass, PathCard, StreakCard } from './Journey'
 import { EXAMS } from '../content/exams'
 import { examStatus } from './Exam'
@@ -41,7 +42,9 @@ export function TopBar() {
         <button type="button" role="tab" aria-selected={inOffice} className={inOffice ? 'is-on' : ''} onClick={() => { if (!inOffice) { void sound.play('elevator', 0.5); go({ name: 'office' }) } }}>Office</button>
       </div>
       <span className="spacer" />
-      {(founder?.shown.length ?? 0) > 0 && (
+      {PRO ? (
+        <span className="founder-chip is-member" title="Thank you for funding Floors 6 to 13"><span className="fc-dot" aria-hidden="true" />Founding member</span>
+      ) : (founder?.shown.length ?? 0) > 0 && (
         <button type="button" className="founder-chip" onClick={() => setPass(true)} aria-label={`Founding member pass, ${OFFER.seats} seats`}>
           <span className="fc-dot" aria-hidden="true" />Founding pass
         </button>
@@ -75,8 +78,14 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
             <span className="meta">Every open floor cleared</span>
             <h2>Floors 1 to {WORLDS.filter((w) => w.open).length} cleared</h2>
             <p>{(() => { const n = WORLDS.find((w) => !w.open); return n ? `Floor ${n.floor}, ${n.title}, arrives in a later update. ` : '' })()}Meanwhile, review your Memory Vault and polish your portfolio in the Portfolio Forge.</p>
-            <a className="btn btn-primary btn-lg btn-block" href={OFFER.url}>Get Floor 6 first</a>
-            <p className="founder-note">Become a founding member: ₹{OFFER.price} once, {OFFER.seats} seats, full refund within {OFFER.refundDays} days.</p>
+            {PRO ? (
+              <p className="founder-note">Floor 6 opens here for founding members by {OFFER.floor6Date}.</p>
+            ) : (
+              <>
+                <a className="btn btn-primary btn-lg btn-block" href={OFFER.url}>Get Floor 6 first</a>
+                <p className="founder-note">Become a founding member: ₹{OFFER.price} once, {OFFER.seats} seats, full refund within {OFFER.refundDays} days.</p>
+              </>
+            )}
           </>
         ) : (
           <>
@@ -102,10 +111,17 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
 
       <section className="floors" aria-label="Tower floors">
         <h3>Tower floors · tap a floor to see its lessons</h3>
-        <a className="founder-strip" href={OFFER.url}>
-          <b>Floors 6 to 13 are on the way.</b>
-          <span>Founding members fund them and play them first.</span>
-        </a>
+        {PRO ? (
+          <div className="founder-strip is-member">
+            <b>Floors 6 to 13 are on the way.</b>
+            <span>You’re a founding member, so they open here first. Floor 6 arrives by {OFFER.floor6Date}.</span>
+          </div>
+        ) : (
+          <a className="founder-strip" href={OFFER.url}>
+            <b>Floors 6 to 13 are on the way.</b>
+            <span>Founding members fund them and play them first.</span>
+          </a>
+        )}
         {WORLDS.map((w, wi) => {
           const unlocked = isWorldUnlocked(wi, completed, bossWins)
           const prog = worldProgress(wi, completed, bossWins)

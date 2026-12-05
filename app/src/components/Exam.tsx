@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { EXAM_BY_ID, drawPaper, passMark, paperSize, type Exam, type ExamQ } from '../content/exams'
 import { WORLDS } from '../content/worlds'
 import { BOSSES } from '../content/boss'
-import { useGame, worldProgress } from '../state/store'
+import { useGame, worldProgress, type ProofItem } from '../state/store'
 import { sound } from '../audio/sound'
 import Sources from './Sources'
 import { CertificateViewer } from './Certificate'
@@ -63,7 +63,10 @@ export default function ExamRoom({ id }: { id: string }) {
   const submit = () => {
     if (submitted.current) return
     submitted.current = true
-    const first = recordExam(id, exam.title, score, total, need)
+    // the answers go with a passing result, so a Pro player can later publish a check page
+    // and the server can work out the score itself
+    const proof = { score, items: paper.map((q, k): ProofItem => [q.id, q.order ?? q.q.options.map((_, n) => n), answers[k] ?? null]) }
+    const first = recordExam(id, exam.title, score, total, need, proof)
     setFirstPass(first)
     setPhase('result')
     void sound.play(score >= need ? 'rank-up' : 'stamp', 0.8)
