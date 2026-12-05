@@ -1424,3 +1424,5 @@ h1, h2, h3 { margin: 0; line-height: 1.1; }
   .topbar .icon-btn { padding: 0.35rem 0.6rem; }
   .topbar { gap: 0.4rem; }
 }
+.rc-item em { white-space: normal; max-width: 9.5rem; text-align: right; line-height: 1.25; flex: none; }
+.rc-item > span { min-width: 0; }
