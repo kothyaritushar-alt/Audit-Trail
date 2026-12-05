@@ -73,7 +73,7 @@ export function CertificateSheet({ examId, name, preview }: { examId: string; na
             <div className="cert-sign">
               <span className="cert-script">{OPERATOR || 'Audit Trail'}</span>
               <span className="cert-rule" />
-              <span>{OPERATOR ? 'Creator, Audit Trail' : 'Audit Trail'}</span>
+              <span>{OPERATOR ? 'CEO & Founder, Audit Trail' : 'Audit Trail'}</span>
             </div>
           </div>
           <p className="cert-ref">Reference {rec.ref}</p>
