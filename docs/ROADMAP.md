@@ -41,6 +41,10 @@ Audit Trail is built in phases. Each floor of Novaterra Tower is one world. A fl
 - **Novaterra Pay's office floor**, an isometric night scene rendered in Blender with the cast as holograms (Meera in her cabin, Kabir in the boardroom, Farah in the exam room). Tap a room and your character walks there along the corridor; each room opens part of the game and shows live status (next lesson, boss ready, exam ready, questions to review).
 - **Free and Pro:** the free game has your desk, Meera's cabin, the boardroom, the cafeteria and the exam room. Pro floors add their own rooms, starting with the Bharat Data Vault, which free players see locked.
 
+## Phase 7: more floor exams (shipped)
+
+- **NIST Frameworks Essentials** (Floor 4, 38 questions) and **Incident Response Essentials** (Floor 5, 36 questions), in the same exam room with the same rules: 20 questions per attempt, 30 minutes, 85% to pass, certificate preview on a pass. Every new floor gets its own exam when it ships.
+
 ## Next floors
 
 | Floor | World | What it will teach |

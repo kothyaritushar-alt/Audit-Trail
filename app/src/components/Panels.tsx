@@ -11,6 +11,7 @@ import QuestionCard from './QuestionCard'
 import { heatColor } from './ConceptVisual'
 import ConceptSheet, { printSheet } from './ConceptSheet'
 import { BackupSection, CareerLadder, StreakRewards } from './Journey'
+import { EXAMS } from '../content/exams'
 
 function usePanelSound() {
   useEffect(() => {
@@ -416,7 +417,7 @@ export function Career() {
     { name: 'Grid Runner', got: !!bossWins['b3-ato'], how: 'Win the authorization to operate' },
     { name: 'Floor 5 Cleared', got: WORLDS[4].lessons.every((id) => completed[id]), how: 'Finish every lesson on Floor 5' },
     { name: 'Clock Beater', got: !!bossWins['b4-clock'], how: 'Beat the six-hour clock' },
-    { name: 'ISO/IEC 27001 Essentials', got: !!useGame.getState().exams?.iso27001?.passedAt, how: 'Pass the Floor 3 exam' },
+    ...EXAMS.map((e) => ({ name: e.short, got: !!useGame.getState().exams?.[e.id]?.passedAt, how: `Pass the Floor ${e.floor} exam` })),
     { name: 'First Hour', got: st.total >= 3600, how: 'Spend an hour learning' },
     { name: 'Five Hours', got: st.total >= 5 * 3600, how: 'Spend five hours learning' },
     { name: '3-Day Streak', got: st.best >= 3, how: 'Learn on three days in a row' },
