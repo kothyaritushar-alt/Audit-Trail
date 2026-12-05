@@ -195,6 +195,8 @@ export interface World {
   lessons: string[]
   boss?: string
   open: boolean
+  /** a Pro floor: open without finishing the floor below */
+  pro?: boolean
 }
 
 export interface Source {

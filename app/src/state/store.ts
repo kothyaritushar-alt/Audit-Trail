@@ -431,7 +431,7 @@ export function worldProgress(worldIndex: number, completed: Record<string, unkn
 
 export function isWorldUnlocked(worldIndex: number, completed: Record<string, unknown>, bossWins: Record<string, unknown>) {
   if (!WORLDS[worldIndex]?.open) return false
-  if (worldIndex === 0) return true
+  if (worldIndex === 0 || WORLDS[worldIndex].pro) return true
   if (useGame.getState().testedOut?.includes(worldIndex - 1)) return true
   return worldProgress(worldIndex - 1, completed, bossWins).complete
 }
@@ -456,6 +456,16 @@ export function nextUp(completed: Record<string, unknown>, bossWins: Record<stri
     if (world.boss && !bossWins[world.boss]) return { kind: 'boss', id: world.boss, world: w }
   }
   return { kind: 'done' }
+}
+
+/** The next lesson or boss on one floor, or null when it's cleared or closed. */
+export function nextInWorld(w: number, completed: Record<string, unknown>, bossWins: Record<string, unknown>):
+  | { kind: 'lesson' | 'boss'; id: string } | null {
+  const world = WORLDS[w]
+  if (!world?.open) return null
+  for (const id of world.lessons) if (!completed[id]) return { kind: 'lesson', id }
+  if (world.boss && !bossWins[world.boss]) return { kind: 'boss', id: world.boss }
+  return null
 }
 
 export function fill(text: string, name: string) {

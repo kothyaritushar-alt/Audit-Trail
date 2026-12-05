@@ -1,4 +1,5 @@
 import type { Source } from './types'
+import { PRO_SOURCES } from './pro'
 
 /** Default date a source was opened and checked against the lesson text (entries can override with `checked`). */
 export const CHECKED_ON = '3 December 2026'
@@ -355,3 +356,5 @@ export const SOURCES: Record<string, Source> = {
   'hipaa-164-404': { title: '45 CFR 164.404, notification to individuals', publisher: 'Legal Information Institute, Cornell Law School', url: 'https://www.law.cornell.edu/cfr/text/45/164.404', note: 'Without unreasonable delay and no later than 60 calendar days after discovery of a breach.', checked: '4 December 2026' },
   'hhs-breach': { title: 'HIPAA Breach Notification Rule', publisher: 'US Department of Health and Human Services', url: 'https://www.hhs.gov/hipaa/for-professionals/breach-notification/index.html', checked: '4 December 2026' },
 }
+
+Object.assign(SOURCES, PRO_SOURCES)

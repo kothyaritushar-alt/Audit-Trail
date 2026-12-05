@@ -1,4 +1,5 @@
 import type { Boss } from './types'
+import { PRO_FLOORS } from './pro'
 
 export const BOSSES: Record<string, Boss> = {
   'b1-launch': {
@@ -465,3 +466,5 @@ export const BOSSES: Record<string, Boss> = {
     sources: ['certin-directions', 'certin-faq', 'nist-sp800-61r2', 'rfc-3227', 'cisa-ransomware-guide'],
   },
 }
+
+for (const f of PRO_FLOORS) if (f.boss) BOSSES[f.boss.id] = f.boss

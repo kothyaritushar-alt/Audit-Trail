@@ -5,7 +5,7 @@ import { WORLDS, LESSON_BY_ID } from '../content/worlds'
 import { BOSSES } from '../content/boss'
 import { EXAMS } from '../content/exams'
 import { TERMS } from '../content/glossary'
-import { isWorldUnlocked, nextUp, rankFor, useGame } from '../state/store'
+import { isWorldUnlocked, nextInWorld, nextUp, rankFor, useGame } from '../state/store'
 import { sound } from '../audio/sound'
 import { examStatus } from './Exam'
 import { FounderPass } from './Journey'
@@ -151,7 +151,7 @@ export default function OfficeView() {
     board: bossReady.length ? { text: 'Boss ready', hot: true } : null,
     exam: examReady.length ? { text: 'Exam ready', hot: true } : EXAMS.some((e) => exams?.[e.id]?.passedAt) ? { text: 'Passed' } : null,
     cafe: due ? { text: `${due} to review`, hot: true } : null,
-    vault: { text: 'Pro' },
+    vault: PRO && WORLDS[5]?.open ? { text: 'Floor 6 open', hot: true } : { text: 'Pro' },
   }
 
   const sprite = `you-${look}-${rank + 1}-${facing}`
@@ -195,7 +195,7 @@ export default function OfficeView() {
               style={{ left: r.label[0] * sw, top: r.label[1] * sh }}
               onPointerEnter={() => setHover(r.id)} onPointerLeave={() => setHover(null)}
               onClick={() => walkTo(r.id)}>
-              <b>{r.id === 'vault' ? '🔒 ' : ''}{r.name}</b>
+              <b>{r.id === 'vault' && !(PRO && WORLDS[5]?.open) ? '🔒 ' : ''}{r.name}</b>
               <span>{WHAT[r.id]}</span>
               {badge[r.id] && <em className={badge[r.id]!.hot ? 'is-hot' : ''}>{badge[r.id]!.text}</em>}
             </button>
@@ -214,6 +214,7 @@ export default function OfficeView() {
             exam: (id) => { void sound.play('elevator', 0.6); go({ name: 'exam', id }) },
             pass: () => setPass(true),
             cert: (id) => setCert(id),
+            play: (n) => { void sound.play('elevator', 0.6); go({ name: n.kind, id: n.id }) },
           }}
           info={{ nu, due, bossReady: bossReady.map(({ w }) => w.boss!), codex: codex.length }} />
       )}
@@ -230,12 +231,16 @@ type Actions = {
   exam: (id: string) => void
   pass: () => void
   cert: (id: string) => void
+  play: (n: { kind: 'lesson' | 'boss'; id: string }) => void
 }
 
 function RoomCard({ id, onClose, actions, info }: { id: RoomId; onClose: () => void; actions: Actions; info: { nu: ReturnType<typeof nextUp>; due: number; bossReady: string[]; codex: number } }) {
   const { completed, bossWins, exams, forgeUnlocked, seenTips } = useGame()
   const room = ROOMS.find((r) => r.id === id)!
   const passed = EXAMS.filter((e) => exams?.[e.id]?.passedAt)
+  const f6 = !!WORLDS[5]?.open
+  const f6next = f6 ? nextInWorld(5, completed, bossWins) : null
+  const f6started = f6 && WORLDS[5].lessons.some((l) => completed[l])
   let body: React.ReactNode = null
   if (id === 'desk') {
     const nu = info.nu
@@ -308,7 +313,14 @@ function RoomCard({ id, onClose, actions, info }: { id: RoomId; onClose: () => v
   } else {
     body = (
       <>
-        {PRO ? (
+        {PRO && f6 ? (
+          <>
+            <p>Floor 6, Bharat Data Vault, is open for founders: India’s DPDP Act and Rules, and the RBI and SEBI cyber rules.</p>
+            <div className="rc-actions">{f6next
+              ? <button type="button" className="btn btn-primary" onClick={() => actions.play(f6next)}>{f6started ? 'Continue Floor 6' : 'Start Floor 6'}</button>
+              : <span className="meta">Floor 6 cleared.</span>}</div>
+          </>
+        ) : PRO ? (
           <p>Floor 6, Bharat Data Vault, teaches India’s DPDP Act and Rules. You’re a founding member, so it opens here first, by {OFFER.floor6Date}.</p>
         ) : (
           <>

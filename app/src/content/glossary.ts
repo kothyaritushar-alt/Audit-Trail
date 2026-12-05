@@ -1,4 +1,5 @@
 import type { Term } from './types'
+import { PRO_TERMS } from './pro'
 
 /* The Codex. Plain explanations are written for beginners; anything in "formal"
    is quoted from the named source. Floor = where the term is unlocked. */
@@ -118,5 +119,7 @@ export const TERMS: Term[] = [
   { id: 'notification-clock', floor: 5, term: 'Notification deadline', plain: 'The time a law or contract allows to report an incident or breach, such as CERT-In’s 6 hours or GDPR’s 72 hours. Each starts from its own trigger.', sources: ['certin-directions', 'gdpr'] },
   { id: 'lessons-learned', floor: 5, term: 'Lessons-learned review', plain: 'A review soon after an incident with the people involved: what happened, what was done, how well it worked, and what will change. Many teams keep it blameless.', sources: ['nist-sp800-61r3-pdf', 'nist-sp800-61r2', 'google-sre-postmortem'] },
 ]
+
+TERMS.push(...PRO_TERMS)
 
 export const TERM_BY_ID: Record<string, Term> = Object.fromEntries(TERMS.map((t) => [t.id, t]))

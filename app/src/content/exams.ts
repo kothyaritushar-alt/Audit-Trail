@@ -6,6 +6,7 @@
    The exam is a learning check inside a game: it is not an ISO, IEC or accredited exam. */
 
 import type { MultiQ, SingleQ } from './types'
+import { PRO_EXAMS } from './pro'
 
 export interface ExamQ {
   id: string
@@ -462,7 +463,7 @@ export const IR_EXAM: Exam = {
   ],
 }
 
-export const EXAMS: Exam[] = [ISO27001_EXAM, NIST_EXAM, IR_EXAM]
+export const EXAMS: Exam[] = [ISO27001_EXAM, NIST_EXAM, IR_EXAM, ...PRO_EXAMS]
 export const EXAM_BY_ID: Record<string, Exam> = Object.fromEntries(EXAMS.map((e) => [e.id, e]))
 
 /** Draws one paper: the set number of questions from each topic, shuffled. */

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { LESSON_BY_ID, WORLDS } from '../content/worlds'
 import { BOSSES } from '../content/boss'
-import { avatarSrc, isLessonUnlocked, isWorldUnlocked, nextUp, rankFor, useGame, worldProgress } from '../state/store'
+import { avatarSrc, isLessonUnlocked, isWorldUnlocked, nextInWorld, nextUp, rankFor, useGame, worldProgress } from '../state/store'
 import { sound } from '../audio/sound'
 import { OFFER } from '../content/offer'
 import { PRO } from '../state/pro'
@@ -80,7 +80,7 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
             <h2>Floors 1 to {WORLDS.filter((w) => w.open).length} cleared</h2>
             <p>{(() => { const n = WORLDS.find((w) => !w.open); return n ? `Floor ${n.floor}, ${n.title}, arrives in a later update. ` : '' })()}Meanwhile, review your Memory Vault and polish your portfolio in the Portfolio Forge.</p>
             {PRO ? (
-              <p className="founder-note">Floor 6 opens here for founding members by {OFFER.floor6Date}.</p>
+              <p className="founder-note">{WORLDS[5]?.open ? 'Floors 7 to 13 are on the way, and founders vote on the order.' : `Floor 6 opens here for founding members by ${OFFER.floor6Date}.`}</p>
             ) : (
               <>
                 <a className="btn btn-primary btn-lg btn-block" href={OFFER.url}>Get Floor 6 first</a>
@@ -112,7 +112,9 @@ export function ShiftBoard({ selected, onSelect }: { selected: number | null; on
 
       <section className="floors" aria-label="Tower floors">
         <h3>Tower floors · tap a floor to see its lessons</h3>
-        {PRO ? (
+        {PRO && WORLDS[5]?.open ? (
+          <ProFloorStrip />
+        ) : PRO ? (
           <div className="founder-strip is-member">
             <b>Floors 6 to 13 are on the way.</b>
             <span>You’re a founding member, so they open here first. Floor 6 arrives by {OFFER.floor6Date}.</span>
@@ -201,5 +203,18 @@ export function Coach() {
         <button type="button" className="btn btn-ghost" onClick={() => seeTip(tip.id)}>Got it</button>
       </div>
     </aside>
+  )
+}
+
+/** Pro: Floor 6 is open. Founders can start it straight away, whatever floor they're on. */
+function ProFloorStrip() {
+  const { completed, bossWins, go } = useGame()
+  const next = nextInWorld(5, completed, bossWins)
+  const w = WORLDS[5]
+  return (
+    <button type="button" className="founder-strip is-member is-open" onClick={() => { if (next) { void sound.play('elevator', 0.6); go({ name: next.kind, id: next.id }) } }} disabled={!next}>
+      <b>Floor 6, {w.title}, is open for founders.</b>
+      <span>{next ? (Object.keys(completed).some((id) => w.lessons.includes(id)) ? 'Pick up where you left off.' : 'Start it now. Floors 1 to 5 help, but you don’t need them first.') : 'Cleared. Floors 7 to 13 are on the way.'}</span>
+    </button>
   )
 }

@@ -4,8 +4,9 @@ import { W1 } from './world1'
 import { W2 } from './world2'
 import { W3 } from './world3'
 import { W4 } from './world4'
+import { PRO_FLOORS } from './pro'
 
-export const LESSONS: Lesson[] = [...W0, ...W1, ...W2, ...W3, ...W4]
+export const LESSONS: Lesson[] = [...W0, ...W1, ...W2, ...W3, ...W4, ...PRO_FLOORS.flatMap((f) => f.lessons)]
 export const LESSON_BY_ID: Record<string, Lesson> = Object.fromEntries(LESSONS.map((l) => [l.id, l]))
 
 /** Floor index in the tower = world index (0 = Floor 1). */
@@ -24,5 +25,16 @@ export const WORLDS: World[] = [
   { floor: 12, title: 'The Machine Mind', tagline: 'ARIA goes rogue', topics: 'NIST AI RMF, ISO/IEC 42001, EU AI Act, OWASP Top 10 for LLM apps', lessons: [], open: false },
   { floor: 13, title: 'The Boardroom', tagline: 'Report to the board', topics: 'KRIs, board reporting, control crosswalks, compliance as code', lessons: [], open: false },
 ]
+
+// Pro floors (only in the Pro edition): fill in their lessons and boss and open them.
+// They're open to founders straight away; Floors 1 to 5 help but aren't required.
+for (const f of PRO_FLOORS) {
+  const w = WORLDS[f.world]
+  if (!w) continue
+  w.lessons = f.lessons.map((l) => l.id)
+  w.boss = f.boss?.id
+  w.open = true
+  w.pro = true
+}
 
 export const ALL_QUESTION_IDS: string[] = LESSONS.flatMap((l) => l.beats.filter((b) => b.kind === 'question').map((b) => b.id))
