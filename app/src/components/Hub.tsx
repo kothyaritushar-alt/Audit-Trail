@@ -17,7 +17,8 @@ const Icon = {
 }
 
 export function TopBar() {
-  const { xp, trust, open, vault, forgeUnlocked, go, founder, look } = useGame()
+  const { xp, trust, open, vault, forgeUnlocked, go, founder, look, screen } = useGame()
+  const inOffice = screen.name === 'office'
   const [pass, setPass] = useState(false)
   const r = rankFor(xp)
   const due = Object.values(vault).filter((v) => v.due <= Date.now()).length
@@ -35,6 +36,10 @@ export function TopBar() {
       <span className="trust" title="Company trust goes up and down with your decisions">
         <span className="label-hide">Company trust</span> <b>{trust}</b>
       </span>
+      <div className="view-switch" role="tablist" aria-label="Where to play">
+        <button type="button" role="tab" aria-selected={!inOffice} className={!inOffice ? 'is-on' : ''} onClick={() => { if (inOffice) { void sound.play('elevator', 0.5); go({ name: 'hub' }) } }}>Tower</button>
+        <button type="button" role="tab" aria-selected={inOffice} className={inOffice ? 'is-on' : ''} onClick={() => { if (!inOffice) { void sound.play('elevator', 0.5); go({ name: 'office' }) } }}>Office</button>
+      </div>
       <span className="spacer" />
       {(founder?.shown.length ?? 0) > 0 && (
         <button type="button" className="founder-chip" onClick={() => setPass(true)} aria-label={`Founding member pass, ${OFFER.seats} seats`}>
@@ -163,6 +168,7 @@ export function Coach() {
   const { seenTips, seeTip, completed } = useGame()
   const tip = (() => {
     if (!seenTips.includes('hub-1')) return { id: 'hub-1', text: 'This is Novaterra Tower. Each floor is a world of lessons. To begin, press the big yellow Start button. That’s all you need to do. Everything else you’ll learn as you go.' }
+    if (!seenTips.includes('hub-office')) return { id: 'hub-office', text: 'New: the office. Tap Office at the top, then tap a room to walk your character there: lessons at your desk, reviews in the cafeteria, bosses in the boardroom and exams in the exam room.' }
     if (completed['w0-l2'] && !seenTips.includes('hub-codex')) return { id: 'hub-codex', text: 'Every term you learn goes into your Codex at the top, with links to the official sources. Questions you miss wait in the Memory Vault.' }
     if (completed['w1-l4'] && !seenTips.includes('hub-forge')) return { id: 'hub-forge', text: 'The Portfolio Forge is open. Build your own risk register there and export it to GitHub as a work sample.' }
     if (completed['w2-l5'] && !seenTips.includes('hub-soa')) return { id: 'hub-soa', text: 'The Portfolio Forge now has a Statement of Applicability builder with all 93 Annex A controls. Fill it in and export it next to your risk register.' }

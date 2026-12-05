@@ -338,7 +338,7 @@ export function ReminderSheet({ onClose }: { onClose: () => void }) {
 export function MilestoneReward() {
   const { milestone, dismissMilestone, screen } = useGame()
   const m = MILESTONES.find((x) => x.days === milestone)
-  const visible = !!m && (screen.name === 'hub' || screen.name === 'title')
+  const visible = !!m && (screen.name === 'hub' || screen.name === 'title' || screen.name === 'office')
   useEffect(() => { if (visible) void sound.play('reward') }, [visible])
   if (!visible || !m) return null
   const next = MILESTONES.find((x) => x.days > m.days)
@@ -521,7 +521,7 @@ export function FounderMoment() {
   const { screen, markFounder } = useGame()
   const [reason, setReason] = useState<FounderReason | null>(null)
   useEffect(() => {
-    if (screen.name !== 'hub' || reason) return
+    if ((screen.name !== 'hub' && screen.name !== 'office') || reason) return
     // check every 1.5 s, and wait until no other window (promotion, reward, panel, placement check) is open
     const t = setInterval(() => {
       const s = useGame.getState()

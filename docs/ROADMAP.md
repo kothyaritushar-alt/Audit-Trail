@@ -36,6 +36,11 @@ Audit Trail is built in phases. Each floor of Novaterra Tower is one world. A fl
 - **Floor 3 exam, ISO/IEC 27001 Essentials:** 20 questions from a pool of 38 across eight topics, 30 minutes, 85% to pass, a new mix on every attempt, results by topic and a full answer review. Free to take, with 150 XP and a badge for the first pass.
 - **Certificates:** passing shows the certificate of completion as a preview in the free game. The printable version (with an editable name and print or save as PDF) is in the Pro edition (`npm run build:pro`). The certificate says plainly that it isn't an ISO or IEC certification or a professional credential.
 
+## Phase 6: the office (shipped)
+
+- **Novaterra Pay's office floor**, an isometric night scene rendered in Blender with the cast as holograms (Meera in her cabin, Kabir in the boardroom, Farah in the exam room). Tap a room and your character walks there along the corridor; each room opens part of the game and shows live status (next lesson, boss ready, exam ready, questions to review).
+- **Free and Pro:** the free game has your desk, Meera's cabin, the boardroom, the cafeteria and the exam room. Pro floors add their own rooms, starting with the Bharat Data Vault, which free players see locked.
+
 ## Next floors
 
 | Floor | World | What it will teach |

@@ -8,6 +8,7 @@ import { Coach, ShiftBoard, TopBar } from './components/Hub'
 import LessonPlayer from './components/LessonPlayer'
 import BossBattle from './components/BossBattle'
 import ExamRoom from './components/Exam'
+import OfficeView from './components/Office'
 import { Career, Codex, Forge, SettingsPanel, Trail, Vault } from './components/Panels'
 import { FounderMoment, MilestoneReward, PayLines } from './components/Journey'
 
@@ -94,6 +95,7 @@ export default function App() {
 
   useEffect(() => {
     if (screen.name === 'hub') { void sound.ambience('amb-night'); checkStreak() }
+    if (screen.name === 'office') checkStreak()
   }, [screen.name, checkStreak])
 
   const floors: FloorState[] = useMemo(
@@ -133,6 +135,12 @@ export default function App() {
           <TopBar />
           <ShiftBoard selected={selectedFloor} onSelect={setSelectedFloor} />
           {!panel && <Coach />}
+        </>
+      )}
+      {screen.name === 'office' && (
+        <>
+          <TopBar />
+          <OfficeView />
         </>
       )}
 

@@ -10,8 +10,9 @@ import sys
 import bpy
 from mathutils import Vector
 
-OUT = sys.argv[1]
-ONLY = sys.argv[2:]
+OUT = sys.argv[1] if __name__ == "__main__" else ""
+ONLY = sys.argv[2:] if __name__ == "__main__" else []
+CAMERA = True   # set False to build a bust into another scene (the office) without its camera and lights
 
 
 def srgb(hexstr):
@@ -165,6 +166,8 @@ def ring(name, radius, minor, loc, rot, mat):
 
 
 def camera_and_lights(target=(0, 0, 0.7), dist=2.1, hexrim="#a9b1d6"):
+    if not CAMERA:
+        return
     bpy.ops.object.camera_add(location=(dist * 0.55, -dist, target[2] + 0.1))
     cam = bpy.context.active_object
     cam.data.lens = 70
@@ -337,7 +340,7 @@ def build_ruth(scene):
 
 
 BUILDERS = {"meera": build_meera, "kabir": build_kabir, "aria": build_aria, "farah": build_farah, "ruth": build_ruth}
-for name, fn in BUILDERS.items():
+for name, fn in (BUILDERS.items() if __name__ == "__main__" else []):
     if ONLY and name not in ONLY:
         continue
     s = reset()

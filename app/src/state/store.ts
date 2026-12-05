@@ -10,6 +10,7 @@ export type Screen =
   | { name: 'lesson'; id: string }
   | { name: 'boss'; id: string }
   | { name: 'exam'; id: string }
+  | { name: 'office' }
 
 export type Panel = null | 'codex' | 'trail' | 'vault' | 'forge' | 'settings' | 'career'
 

@@ -16,8 +16,8 @@ sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from holo import (add_wire, box, deg, emit_material, glass_material, holo_material,  # noqa: E402
                   metal_material, reset, ring, rod, sculpt, srgb)
 
-args = sys.argv[1:]
-OUT = args[0]
+args = sys.argv[1:] if __name__ == "__main__" else []
+OUT = args[0] if args else ""
 SIZE = (768, 1024)
 SAMPLES = 48
 ONLY = []
@@ -295,9 +295,9 @@ def camera_and_lights(col):
     r.rotation_euler = (deg(-55), deg(40), 0)
 
 
-def build(look, rank):
+def figure(look, rank, projector=True):
+    """Creates the character (and its projector) at the origin in the current scene."""
     col = TIER[rank]
-    s = reset(*SIZE, samples=SAMPLES)
     parts, sw = body_parts(look, rank)
     ob = sculpt(f"you_{look}", parts, voxel=0.012, decimate=0.03, smooth=5)
     ob.data.materials.append(holo_material("holo", col, scan_freq=120.0, boost_k=4.5 + rank * 0.4))
@@ -308,13 +308,19 @@ def build(look, rank):
     add_wire(gm, cw, 0.003)
     if rank >= 4:
         coat(sw, gm.data.materials[0], cw)
-    plinth(rank, col)
+    if projector:
+        plinth(rank, col)
     accessories(rank, sw, col)
-    camera_and_lights(col)
+
+
+def build(look, rank):
+    s = reset(*SIZE, samples=SAMPLES)
+    figure(look, rank)
+    camera_and_lights(TIER[rank])
     return s
 
 
-for look in ("a", "b"):
+for look in (("a", "b") if __name__ == "__main__" else ()):
     for rank, name in enumerate(RANKS):
         tag = f"{look}:{rank + 1}"
         if ONLY and tag not in ONLY:
