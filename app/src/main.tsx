@@ -10,6 +10,9 @@ import '@fontsource/kalam/700.css'
 import './index.css'
 import App from './App'
 
+// The Pro edition gets its own gold finish (see .edition-pro in index.css)
+if (import.meta.env.VITE_EDITION === 'pro') document.documentElement.classList.add('edition-pro')
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />

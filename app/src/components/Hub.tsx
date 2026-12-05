@@ -5,6 +5,7 @@ import { avatarSrc, isLessonUnlocked, isWorldUnlocked, nextUp, rankFor, useGame,
 import { sound } from '../audio/sound'
 import { OFFER } from '../content/offer'
 import { PRO } from '../state/pro'
+import { ProTag } from './ProMark'
 import { BackupNudge, FounderPass, PathCard, StreakCard } from './Journey'
 import { EXAMS } from '../content/exams'
 import { examStatus } from './Exam'
@@ -25,7 +26,7 @@ export function TopBar() {
   const due = Object.values(vault).filter((v) => v.due <= Date.now()).length
   return (
     <nav className="topbar" aria-label="Game menu">
-      <button type="button" className="brand" onClick={() => go({ name: 'title' })} aria-label="Audit Trail, back to title screen">Audit <b>Trail</b></button>
+      <button type="button" className="brand" onClick={() => go({ name: 'title' })} aria-label="Audit Trail, back to title screen">Audit <b>Trail</b>{PRO && <ProTag />}</button>
       <button type="button" className="rank-chip" onClick={() => open('career')} aria-label={`Career file: ${r.title}, ${xp} XP`} style={{ cursor: 'pointer', color: 'inherit' }}>
         <span className={`rank-face tier-${r.index}`}><img src={avatarSrc(look, r.index, 'face')} alt="" /><i>{r.index + 1}</i></span>
         <span className="rank-text">
@@ -43,7 +44,7 @@ export function TopBar() {
       </div>
       <span className="spacer" />
       {PRO ? (
-        <span className="founder-chip is-member" title="Thank you for funding Floors 6 to 13"><span className="fc-dot" aria-hidden="true" />Founding member</span>
+        <span className="founder-chip is-member" title="Founding member. Thank you for funding Floors 6 to 13"><span className="fc-dot" aria-hidden="true" />Founder</span>
       ) : (founder?.shown.length ?? 0) > 0 && (
         <button type="button" className="founder-chip" onClick={() => setPass(true)} aria-label={`Founding member pass, ${OFFER.seats} seats`}>
           <span className="fc-dot" aria-hidden="true" />Founding pass

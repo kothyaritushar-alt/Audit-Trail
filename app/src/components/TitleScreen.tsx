@@ -4,6 +4,7 @@ import { sound } from '../audio/sound'
 import { OFFER } from '../content/offer'
 import { BackupSection, ExperiencePicker } from './Journey'
 import { PRO } from '../state/pro'
+import { ProSeal } from './ProMark'
 
 export default function TitleScreen() {
   const { playerName, setName, go, xp, experience, setExperience, look, setLook } = useGame()
@@ -22,9 +23,10 @@ export default function TitleScreen() {
 
   return (
     <main className={`title-screen${asking ? ' is-level' : ''}`}>
-      <h1 className="title-word" aria-label="Audit Trail">
+      <h1 className="title-word" aria-label={PRO ? 'Audit Trail Pro' : 'Audit Trail'}>
         <span><span className="rise" style={{ animationDelay: '0.05s' }}>Audit</span></span>
         <span><span className="rise trail" style={{ animationDelay: '0.25s' }}>Trail</span></span>
+        {PRO && <span className="pro-seal-wrap" aria-hidden="true"><ProSeal /></span>}
       </h1>
       <p className="title-tag">
         The breach happened at 2:47 a.m. You start as a GRC intern at Novaterra Pay the next morning. <strong>Learn governance, risk and compliance from zero by playing</strong>, and climb the tower to CISO.

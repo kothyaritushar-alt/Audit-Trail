@@ -1320,6 +1320,34 @@ h1, h2, h3 { margin: 0; line-height: 1.1; }
 .title-pro .btn-quiet { padding-inline: 0; text-decoration: underline; text-underline-offset: 3px; }
 .title-move { display: grid; gap: 0.6rem; width: 100%; padding: 1rem; border-radius: 14px; background: rgba(13, 16, 48, 0.85); border: 1px solid var(--ink-line); }
 .title-move > p { margin: 0; color: var(--fog); font-size: 0.92rem; }
+/* ---------------------------------------------------------------- Pro edition finish
+   Everything here only applies with html.edition-pro (the Pro build). Gold foil is the one
+   signature: on the title, the seal and the wordmark. The rest of the game stays the same. */
+.edition-pro { --gold-foil: linear-gradient(115deg, #fff1b8 0%, #f7c04a 28%, #b9780f 52%, #ffd36b 74%, #fff1b8 100%); }
+.edition-pro .title-word { position: relative; width: max-content; max-width: 100%; }
+.edition-pro .title-word .trail {
+  -webkit-text-stroke: 0; color: transparent;
+  background: var(--gold-foil); background-size: 220% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text;
+  filter: drop-shadow(0 0.04em 0.08em rgba(185, 120, 15, 0.35));
+  animation: rise 0.9s var(--ease) both, foil 2.4s 1.1s var(--ease) both;
+}
+@keyframes foil { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.pro-seal-wrap { position: absolute; right: -0.05em; bottom: 0.1em; width: 0.62em; height: 0.62em; transform: translateX(78%) rotate(-12deg); animation: seal-in 0.55s 1.05s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.pro-seal { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0.04em 0.06em rgba(0, 0, 0, 0.55)); }
+@keyframes seal-in { from { opacity: 0; transform: translateX(78%) rotate(-40deg) scale(1.6); } to { opacity: 1; transform: translateX(78%) rotate(-12deg) scale(1); } }
+.edition-pro .title-pro-badge { border-color: rgba(247, 192, 74, 0.6); background: rgba(247, 192, 74, 0.1); color: #ffd36b; }
+.edition-pro .btn-primary { background: linear-gradient(180deg, #ffd36b, #f5a524 55%, #e0920f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+.edition-pro .btn-primary:hover:not([disabled]) { background: linear-gradient(180deg, #ffe08a, #ffb53d 55%, #f0a020); }
+.edition-pro .brand b { background: var(--gold-foil); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pro-tag { display: inline-block; margin-left: 0.35rem; padding: 0.12rem 0.42rem 0.1rem; border-radius: 6px; vertical-align: 0.28em; background: var(--gold-foil); color: #3a2402; font-size: 0.62rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 0 0 0 1px rgba(255, 225, 140, 0.5), 0 4px 12px -4px rgba(247, 192, 74, 0.6); }
+.edition-pro .founder-chip.is-member { border-color: rgba(247, 192, 74, 0.5); color: #ffd36b; }
+.edition-pro .founder-chip.is-member .fc-dot { background: #ffd36b; box-shadow: 0 0 10px #f7c04a; }
+.edition-pro .founder-strip.is-member { border-color: rgba(247, 192, 74, 0.4); background: linear-gradient(110deg, rgba(247, 192, 74, 0.1), transparent 60%); }
+.edition-pro .founder-strip.is-member b { color: #ffd36b; }
+.edition-pro .room-tag.is-pro b { color: #ffd36b; }
+@media (max-width: 860px) { .pro-seal-wrap { width: 0.58em; height: 0.58em; transform: translateX(60%) rotate(-12deg); animation: none; } }
+@media (prefers-reduced-motion: reduce) { .edition-pro .title-word .trail { background-position: 0 0; } }
 @page cert { size: A4 landscape; margin: 0; }
 @media print {
   .print-root.cert-print { page: cert; }
